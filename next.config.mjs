@@ -2,7 +2,7 @@
 const nextConfig = {
   /* config options here */
   reactCompiler: true,
-  distDir: '.next_dev',
+  ...(process.env.NODE_ENV !== 'production' && { distDir: '.next_dev' }),
 };
 
 export default nextConfig;
