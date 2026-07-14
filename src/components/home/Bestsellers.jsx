@@ -1,0 +1,95 @@
+"use client";
+
+import { useRef } from "react";
+import ProductCard from "@/components/ui/ProductCard";
+import { PRODUCTS } from "@/data/products";
+
+const BESTSELLERS = PRODUCTS.filter((p) => [1, 2, 3, 4, 5, 6].includes(p.id));
+
+export default function Bestsellers({ isPremium }) {
+  const scrollRef = useRef(null);
+
+  const handleScroll = (direction) => {
+    if (scrollRef.current) {
+      const { scrollLeft, clientWidth } = scrollRef.current;
+      const scrollTo = direction === "left" 
+        ? scrollLeft - clientWidth * 0.6
+        : scrollLeft + clientWidth * 0.6;
+      scrollRef.current.scrollTo({ left: scrollTo, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <section className={`py-24 transition-colors duration-500 relative overflow-hidden ${
+      isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
+    }`}>
+      <div className="w-full px-6 sm:px-12 lg:px-16">
+        
+        {/* Header Title */}
+        <div className={`border-b pb-6 mb-12 ${
+          isPremium ? "border-zinc-800" : "border-zinc-200"
+        }`} data-aos="fade-up">
+          <h2 className={`text-3xl sm:text-4xl font-semibold tracking-tight transition-colors duration-500 ${
+            isPremium ? "text-white" : "text-zinc-900"
+          }`}>
+            Our Best Sellers
+          </h2>
+          <p className="text-zinc-500 text-xs sm:text-sm mt-2">
+            A curated selection of our most loved cosmetic treatment formulas.
+          </p>
+        </div>
+
+        {/* Product Cards Row Slider */}
+        <div className="relative group/slider" data-aos="fade-up" data-aos-delay="150">
+          
+          {/* Left Arrow Button */}
+          <button
+            onClick={() => handleScroll("left")}
+            className={`absolute left-0 top-[40%] -translate-y-1/2 w-12 h-12 rounded-full border flex items-center justify-center cursor-pointer backdrop-blur-md transition-all duration-300 opacity-0 group-hover/slider:opacity-100 focus:opacity-100 z-30 shadow-2xl active:scale-95 ${
+              isPremium 
+                ? "bg-zinc-900/80 hover:bg-zinc-900 border-zinc-800 text-white"
+                : "bg-white/80 hover:bg-white border-zinc-200 text-zinc-800"
+            }`}
+            aria-label="Scroll left"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          {/* Slider Container */}
+          <div
+            ref={scrollRef}
+            className="flex gap-8 overflow-x-auto scrollbar-none pb-6 scroll-smooth w-full"
+          >
+            {BESTSELLERS.map((product) => (
+              <div 
+                key={product.id}
+                className="flex-shrink-0 w-[240px] sm:w-[285px] lg:w-[320px]"
+              >
+                <ProductCard product={product} isPremium={isPremium} />
+              </div>
+            ))}
+          </div>
+
+          {/* Right Arrow Button */}
+          <button
+            onClick={() => handleScroll("right")}
+            className={`absolute right-0 top-[40%] -translate-y-1/2 w-12 h-12 rounded-full border flex items-center justify-center cursor-pointer backdrop-blur-md transition-all duration-300 opacity-0 group-hover/slider:opacity-100 focus:opacity-100 z-30 shadow-2xl active:scale-95 ${
+              isPremium 
+                ? "bg-zinc-900/80 hover:bg-zinc-900 border-zinc-800 text-white"
+                : "bg-white/80 hover:bg-white border-zinc-200 text-zinc-800"
+            }`}
+            aria-label="Scroll right"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+        </div>
+
+      </div>
+    </section>
+  );
+}

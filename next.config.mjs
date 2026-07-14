@@ -2,6 +2,7 @@
 const nextConfig = {
   /* config options here */
   reactCompiler: true,
+  distDir: '.next_dev',
 };
 
 export default nextConfig;
