@@ -89,6 +89,8 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+  const lastScrollY = useRef(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [showBulletin, setShowBulletin] = useState(true);
@@ -120,18 +122,37 @@ export default function Navbar() {
     return () => clearInterval(interval);
   }, []);
 
-  // Monitor scroll for premium floating navbar effect
+  // Monitor scroll for floating navbar and auto-hide on scroll down / show on scroll up
   useEffect(() => {
+    lastScrollY.current = window.scrollY;
+
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
+      const currentY = Math.max(0, window.scrollY);
+      setScrolled(currentY > 20);
+
+      if (currentY <= 80) {
+        setNavVisible(true);
+        lastScrollY.current = currentY;
+        return;
       }
+
+      const delta = currentY - lastScrollY.current;
+      if (Math.abs(delta) < 8) return;
+
+      if (delta > 0) {
+        setNavVisible(false);
+        setActiveDropdown(null);
+      } else {
+        setNavVisible(true);
+      }
+      lastScrollY.current = currentY;
     };
-    window.addEventListener("scroll", handleScroll);
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const isNavHidden = !navVisible && !mobileMenuOpen && !profileOpen && !searchExpanded;
 
   return (
     <>
@@ -156,23 +177,53 @@ export default function Navbar() {
         </div>
       )}
       <header
-        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ease-in-out ${
+          isNavHidden ? "-translate-y-full pointer-events-none" : "translate-y-0"
+        } ${
           isPremium
             ? scrolled
-              ? "bg-black/95 backdrop-blur-md shadow-lg py-2 border-b border-amber-500/20"
-              : "bg-black py-4 border-b border-amber-500/10"
+              ? "bg-black/95 backdrop-blur-md shadow-lg pt-2 pb-1.5 border-b border-amber-500/20"
+              : "bg-black pt-3 pb-2 border-b border-amber-500/10"
             : scrolled
-              ? "bg-[#FDFBF7]/95 backdrop-blur-md shadow-md py-2 border-b border-zinc-100"
-              : "bg-[#FDFBF7] py-4 border-b border-zinc-100"
+              ? "bg-[#FDFBF7]/95 backdrop-blur-md shadow-md pt-2 pb-1.5 border-b border-zinc-100"
+              : "bg-[#FDFBF7] pt-3 pb-2 border-b border-zinc-100"
         }`}
       >
       <div className="w-full px-4 sm:px-8 lg:px-12">
-        <div className="flex items-center justify-between h-14 gap-4">
-          
-          {/* Logo Section */}
-          <div className="flex-shrink-0 flex items-center">
+        {/* Top Row: Spacer/Mobile Menu (left) | Centered Logo (center) | Action Icons (right) */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 min-h-14">
+          {/* Left cell: Mobile Hamburger on < lg, spacer on desktop */}
+          <div className="flex items-center justify-self-start">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className={`p-1.5 rounded-full lg:hidden transition-all duration-200 ${
+                isPremium
+                  ? "text-zinc-300 hover:text-amber-400 hover:bg-amber-500/10"
+                  : "text-zinc-600 hover:text-[#1e5f5a] hover:bg-[#1e5f5a]/5"
+              }`}
+              aria-label="Open main menu"
+            >
+              <svg
+                className="w-6 h-6 stroke-[1.75]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 6h16M4 12h16m-7 6h7"
+                />
+              </svg>
+            </button>
+          </div>
+
+          {/* Center Logo Section */}
+          <div className="flex-shrink-0 flex items-center justify-center justify-self-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="relative w-36 h-16 transition-transform duration-300 group-hover:scale-[1.02]">
+              <div className={`relative transition-all duration-300 group-hover:scale-[1.02] ${
+                scrolled ? "w-32 h-12" : "w-36 h-14 sm:h-16"
+              }`}>
                 <Image
                   src={isPremium ? "/professtional.png" : "/logo.png"}
                   alt="Colorier Leaves"
@@ -190,86 +241,8 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-4">
-            {NAV_LINKS.map((link, index) => {
-              const hasDropdown = !!link.dropdown;
-              const isHome = link.name === "HOME";
-
-              return (
-                <div
-                  key={index}
-                  className="relative group py-2"
-                  onMouseEnter={() => hasDropdown && setActiveDropdown(index)}
-                  onMouseLeave={() => hasDropdown && setActiveDropdown(null)}
-                >
-                  <Link
-                    href={link.href}
-                    className={`px-3 py-2 text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1 ${
-                      isPremium
-                        ? isHome
-                          ? "text-amber-400 border-b-2 border-amber-400"
-                          : "text-zinc-300 hover:text-amber-400"
-                        : isHome
-                          ? "text-[#1e5f5a] border-b-2 border-[#1e5f5a]"
-                          : "text-[#4a6b66] hover:text-[#1e5f5a]"
-                    }`}
-                  >
-                    <span>{link.name}</span>
-                    {hasDropdown && (
-                      <svg
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          isPremium 
-                            ? "text-zinc-400 group-hover:text-amber-400" 
-                            : "text-[#4a6b66] group-hover:text-[#1e5f5a]"
-                        } ${
-                          activeDropdown === index ? "rotate-180" : ""
-                        }`}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M19 9l-7 7-7-7"
-                        />
-                      </svg>
-                    )}
-                  </Link>
-
-                  {/* Dropdown Menu (Glassmorphic & Premium Animation) */}
-                  {hasDropdown && activeDropdown === index && (
-                    <div className={`absolute left-0 mt-2 w-56 rounded-xl shadow-xl backdrop-blur-md border overflow-hidden transition-all duration-200 origin-top-left transform translate-y-1 z-50 ${
-                      isPremium 
-                        ? "bg-zinc-950/95 border-amber-500/20 text-white" 
-                        : "bg-white/95 border-zinc-100 text-zinc-900"
-                    }`}>
-                      <div className="py-2 px-1">
-                        {link.dropdown.map((subItem, subIdx) => (
-                          <Link
-                            key={subIdx}
-                            href={isPremium ? `/premium${subItem.href}` : subItem.href}
-                            className={`block px-4 py-2.5 text-xs font-medium rounded-lg transition-colors duration-150 ${
-                              isPremium 
-                                ? "text-zinc-300 hover:text-amber-400 hover:bg-amber-500/10" 
-                                : "text-zinc-700 hover:text-[#1e5f5a] hover:bg-[#1e5f5a]/5"
-                            }`}
-                          >
-                            {subItem.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </nav>
-
           {/* Right Action Icons & Search */}
-          <div className="flex items-center gap-4 flex-1 lg:flex-initial justify-end">
+          <div className="flex items-center gap-3 sm:gap-4 justify-self-end">
             
             {/* Search Toggle Container */}
             <div className="relative hidden sm:flex items-center justify-end">
@@ -281,7 +254,7 @@ export default function Navbar() {
                     : "bg-zinc-50 hover:bg-zinc-100/70 border-zinc-200 focus-within:bg-white focus-within:border-[#1e5f5a] focus-within:ring-[#1e5f5a]/10"
                 } focus-within:ring-2 ${
                   searchExpanded
-                    ? "w-52 sm:w-72 h-10 px-4 opacity-100"
+                    ? "w-36 md:w-52 lg:w-64 h-9 px-3.5 opacity-100"
                     : "w-0 h-0 opacity-0 border-transparent bg-transparent"
                 }`}
               >
@@ -481,33 +454,88 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-
-            {/* Mobile Hamburger Menu Toggle */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className={`p-1.5 rounded-full lg:hidden transition-all duration-200 ${
-                isPremium 
-                  ? "text-zinc-300 hover:text-amber-400 hover:bg-amber-500/10" 
-                  : "text-zinc-600 hover:text-[#1e5f5a] hover:bg-[#1e5f5a]/5"
-              }`}
-              aria-label="Open main menu"
-            >
-              <svg
-                className="w-6 h-6 stroke-[1.75]"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 6h16M4 12h16m-7 6h7"
-                />
-              </svg>
-            </button>
           </div>
         </div>
+
+        {/* Second Row: Desktop Navigation Links Centered Directly Under the Logo */}
+        <nav className="hidden lg:flex items-center justify-center space-x-2 xl:space-x-6 pt-1">
+          {NAV_LINKS.map((link, index) => {
+            const hasDropdown = !!link.dropdown;
+            const isHome = link.name === "HOME";
+
+            return (
+              <div
+                key={index}
+                className="relative group "
+                onMouseEnter={() => hasDropdown && setActiveDropdown(index)}
+                onMouseLeave={() => hasDropdown && setActiveDropdown(null)}
+              >
+                <Link
+                  href={link.href}
+                  className={`px-3 text-xs font-semibold tracking-wider transition-all duration-200 flex items-center gap-1 ${
+                    isPremium
+                      ? isHome
+                        ? "text-amber-400 border-b-2 border-amber-400"
+                        : "text-zinc-300 hover:text-amber-400"
+                      : isHome
+                        ? "text-[#1e5f5a] border-b-2 border-[#1e5f5a]"
+                        : "text-[#4a6b66] hover:text-[#1e5f5a]"
+                  }`}
+                >
+                  <span>{link.name}</span>
+                  {hasDropdown && (
+                    <svg
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        isPremium 
+                          ? "text-zinc-400 group-hover:text-amber-400" 
+                          : "text-[#4a6b66] group-hover:text-[#1e5f5a]"
+                      } ${
+                        activeDropdown === index ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  )}
+                </Link>
+
+                {/* Dropdown Menu (Glassmorphic & Premium Animation) */}
+                {hasDropdown && activeDropdown === index && (
+                  <div className={`absolute left-0 mt-1.5 w-56 rounded-xl shadow-xl backdrop-blur-md border overflow-hidden transition-all duration-200 origin-top-left transform translate-y-1 z-50 ${
+                    isPremium 
+                      ? "bg-zinc-950/95 border-amber-500/20 text-white" 
+                      : "bg-white/95 border-zinc-100 text-zinc-900"
+                  }`}>
+                    <div className="py-2 px-1">
+                      {link.dropdown.map((subItem, subIdx) => (
+                        <Link
+                          key={subIdx}
+                          href={isPremium ? `/premium${subItem.href}` : subItem.href}
+                          className={`block px-4 py-2.5 text-xs font-medium rounded-lg transition-colors duration-150 ${
+                            isPremium 
+                              ? "text-zinc-300 hover:text-amber-400 hover:bg-amber-500/10" 
+                              : "text-zinc-700 hover:text-[#1e5f5a] hover:bg-[#1e5f5a]/5"
+                          }`}
+                        >
+                          {subItem.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
       </div>
+    </header>
 
       {/* Mobile Menu Drawer (Slide-over overlay) */}
       {mobileMenuOpen && (
@@ -737,7 +765,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
     </>
   );
 }

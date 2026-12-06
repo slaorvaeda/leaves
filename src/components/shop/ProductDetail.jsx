@@ -141,11 +141,11 @@ export default function ProductDetail({ productId, isPremium }) {
           <div className="space-y-4">
             <div className="relative w-full aspect-square flex items-center justify-center">
               <div
-                className={`w-full h-full rounded-sm overflow-hidden flex items-center justify-center p-12 transition-colors duration-500 ${
+                className={`w-full h-full rounded-sm overflow-hidden flex items-center justify-center transition-colors duration-500 ${
                   isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
                 }`}
               >
-                <div className="relative w-[100%] h-[100%] scale-150">
+                <div className="relative w-full h-full">
                   <Image
                     src={displayImage}
                     alt={product.name}

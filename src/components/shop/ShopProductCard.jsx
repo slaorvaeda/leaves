@@ -1,0 +1,211 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useCartWishlist } from "@/context/CartWishlistContext";
+
+export default function ShopProductCard({ product, isPremium }) {
+  const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
+  const [justAdded, setJustAdded] = useState(false);
+
+  const isWishlisted = isInWishlist(product.id);
+  const productLink = isPremium ? `/premium/product/${product.id}` : `/product/${product.id}`;
+  const secondaryImage =
+    Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : null;
+  const isOutOfStock = product.stock !== undefined && Number(product.stock) <= 0;
+
+  const numericPrice = Number(product.numericPrice ?? product.price ?? 0);
+  const numericMrp = product.mrp ? Number(product.mrp) : 0;
+  const hasDiscount = numericMrp > numericPrice && numericPrice > 0;
+  const discountPct = hasDiscount
+    ? Math.round(((numericMrp - numericPrice) / numericMrp) * 100)
+    : 0;
+
+  const badgeLabel = hasDiscount
+    ? `${discountPct}% off`
+    : Array.isArray(product.marks) && product.marks.length > 0
+      ? product.marks[0].name
+      : product.tag || null;
+
+  const handleQuickAdd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    addToCart(product, 1);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
+
+  return (
+    <div className="flex flex-col gap-3 group/card">
+      {/* Image Card */}
+      <div
+        className={`relative w-full aspect-[4/4.2] rounded-xl overflow-hidden flex items-center justify-center transition-colors duration-300 ${
+          isPremium
+            ? "bg-zinc-900/60 border border-zinc-800"
+            : "bg-[#f4f4f4]"
+        }`}
+      >
+        <Link href={productLink} className="absolute inset-0 z-0 flex items-center justify-center p-4">
+          <div className="relative w-full h-full">
+            <Image
+              src={product.image || product.imageUrl || "/prod_ceramide.png"}
+              alt={product.name}
+              fill
+              className={`object-contain transition-opacity duration-300 ${
+                secondaryImage ? "group-hover/card:opacity-0" : ""
+              }`}
+              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            />
+            {secondaryImage && (
+              <Image
+                src={secondaryImage}
+                alt={`${product.name} preview`}
+                fill
+                className="object-contain opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+              />
+            )}
+          </div>
+        </Link>
+
+        {/* Top-left discount / tag pill */}
+        {badgeLabel && (
+          <span
+            className={`absolute top-3 left-3 z-10 text-[11px] font-semibold px-3 py-1 rounded-full select-none shadow-xs ${
+              isPremium
+                ? "bg-amber-400 text-zinc-950"
+                : "bg-[#1e5f5a] text-white"
+            }`}
+          >
+            {badgeLabel}
+          </span>
+        )}
+
+        {/* Top-right floating action buttons */}
+        <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleWishlist(product);
+            }}
+            className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-all duration-200 cursor-pointer active:scale-90 ${
+              isPremium
+                ? "bg-zinc-950/85 hover:bg-zinc-900 border-zinc-700 text-zinc-300"
+                : "bg-white/95 hover:bg-white border-zinc-200/80 text-zinc-700"
+            }`}
+            aria-label="Toggle wishlist"
+          >
+            <svg
+              className={`w-4 h-4 ${
+                isWishlisted
+                  ? isPremium
+                    ? "fill-amber-400 text-amber-400"
+                    : "fill-red-500 text-red-500"
+                  : "fill-none"
+              }`}
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.8}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+          </button>
+
+          <Link
+            href={productLink}
+            className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-all duration-200 opacity-95 sm:opacity-0 sm:group-hover/card:opacity-100 ${
+              isPremium
+                ? "bg-zinc-950/85 hover:bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-amber-400"
+                : "bg-white/95 hover:bg-white border-zinc-200/80 text-zinc-700 hover:text-[#1e5f5a]"
+            }`}
+            aria-label={`View ${product.name}`}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            disabled={isOutOfStock}
+            className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-all duration-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed opacity-95 sm:opacity-0 sm:group-hover/card:opacity-100 ${
+              justAdded
+                ? isPremium
+                  ? "bg-amber-400 border-amber-400 text-zinc-950 !opacity-100"
+                  : "bg-[#1e5f5a] border-[#1e5f5a] text-white !opacity-100"
+                : isPremium
+                  ? "bg-zinc-950/85 hover:bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-amber-400"
+                  : "bg-white/95 hover:bg-white border-zinc-200/80 text-zinc-700 hover:text-[#1e5f5a]"
+            }`}
+            aria-label={isOutOfStock ? "Out of stock" : `Add ${product.name} to cart`}
+          >
+            {justAdded ? (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {isOutOfStock && (
+          <div className="absolute bottom-3 left-3 right-3 text-center py-1 rounded-md bg-zinc-950/75 text-white text-[10px] font-semibold uppercase tracking-wider">
+            Out of Stock
+          </div>
+        )}
+      </div>
+
+      {/* Product Meta */}
+      <div className="flex flex-col gap-1 px-0.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-zinc-500 truncate">
+            {product.category || "Skin Care"}
+          </span>
+          <span className="flex items-center gap-1 text-xs font-semibold shrink-0">
+            <svg className="w-3.5 h-3.5 fill-amber-400 text-amber-400" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span className={isPremium ? "text-zinc-200" : "text-zinc-800"}>
+              {Number(product.rating || 4.8).toFixed(1)}
+            </span>
+          </span>
+        </div>
+
+        <Link href={productLink}>
+          <h3
+            className={`font-semibold text-sm sm:text-base tracking-tight line-clamp-1 transition-colors ${
+              isPremium
+                ? "text-zinc-100 group-hover/card:text-amber-400"
+                : "text-zinc-900 group-hover/card:text-[#1e5f5a]"
+            }`}
+          >
+            {product.name}
+          </h3>
+        </Link>
+
+        <div className="flex items-baseline gap-2 mt-0.5">
+          <span className={`text-sm sm:text-base font-bold ${isPremium ? "text-amber-400" : "text-zinc-900"}`}>
+            ₹{numericPrice.toFixed(2)}
+          </span>
+          {hasDiscount && (
+            <span className="text-xs text-zinc-400 line-through">
+              ₹{numericMrp.toFixed(2)}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

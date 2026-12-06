@@ -64,7 +64,7 @@ export default function GoldLineup() {
                       L'OR CELESTE
                     </span>
 
-                    <div className="relative w-[110%] h-[100%] scale-130 transition-transform duration-500 group-hover:scale-150">
+                    <div className="relative w-full h-full">
                       <Image
                         src={imgPath}
                         alt={product.name}

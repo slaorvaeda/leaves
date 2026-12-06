@@ -1,7 +1,7 @@
 "use client";
 
 import HeroSlider from "@/components/home/HeroSlider";
-import Categories from "@/components/home/Categories";
+import CircularCategories from "@/components/home/CircularCategories";
 import Bestsellers from "@/components/home/Bestsellers";
 import BrandBadges from "@/components/home/BrandBadges";
 import NewArrivals from "@/components/home/NewArrivals";
@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <div className="min-h-screen transition-colors duration-500 bg-[#FDFBF7] text-zinc-900">
       <HeroSlider isPremium={isPremium} />
-      <Categories isPremium={isPremium} />
+      <CircularCategories isPremium={isPremium} />
       <PartnerBrands isPremium={isPremium} />
       <Bestsellers isPremium={isPremium} />
       <BrandBadges isPremium={isPremium} />
