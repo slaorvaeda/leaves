@@ -1,32 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { getProductById, PRODUCTS } from "@/data/products";
+import { fetchProductDetails, fetchStoreProducts } from "@/utils/catalog";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import ProductCard from "@/components/ui/ProductCard";
 
 export default function ProductDetail({ productId, isPremium }) {
-  const router = useRouter();
-  const product = getProductById(productId);
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
-  
+
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
+  const [selectedImage, setSelectedImage] = useState("");
+  const [selectedOptions, setSelectedOptions] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    Promise.all([fetchProductDetails(productId), fetchStoreProducts()])
+      .then(([prod, all]) => {
+        if (!active) return;
+        setProduct(prod);
+        if (prod) {
+          setSelectedImage(prod.image || prod.imageUrl || "/prod_ceramide.png");
+          if (Array.isArray(prod.options) && prod.options.length > 0) {
+            const initial = {};
+            prod.options.forEach((opt) => {
+              if (Array.isArray(opt.values) && opt.values.length > 0) {
+                initial[opt.name] = opt.values[0];
+              }
+            });
+            setSelectedOptions(initial);
+          }
+          const related = all
+            .filter((p) => p.category === prod.category && String(p.id) !== String(prod.id))
+            .slice(0, 4);
+          setRelatedProducts(related);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [productId]);
+
+  const matchedVariant = useMemo(() => {
+    if (!product || !product.hasVariants || !Array.isArray(product.variants)) return null;
+    return product.variants.find((variant) =>
+      Object.keys(selectedOptions).every(
+        (key) => variant.combination && variant.combination[key] === selectedOptions[key]
+      )
+    );
+  }, [product, selectedOptions]);
+
+  const displayImage = matchedVariant?.imageUrl || selectedImage || product?.image || "/prod_ceramide.png";
+  const displayPrice = matchedVariant ? Number(matchedVariant.price).toFixed(2) : product?.price;
+  const availableStock = matchedVariant ? Number(matchedVariant.stock ?? 0) : Number(product?.stock ?? 99);
+  const isOutOfStock = availableStock <= 0;
+
+  if (loading) {
+    return (
+      <div
+        className={`min-h-[70vh] flex items-center justify-center ${
+          isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
+        }`}
+      >
+        <div className="h-9 w-9 border-2 border-current border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!product) {
     return (
-      <div className={`min-h-[60vh] flex flex-col items-center justify-center gap-4 ${
-        isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
-      }`}>
+      <div
+        className={`min-h-[60vh] flex flex-col items-center justify-center gap-4 ${
+          isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
+        }`}
+      >
         <h2 className="text-2xl font-bold">Product Not Found</h2>
         <p className="text-zinc-500">The product you are looking for does not exist or has been removed.</p>
-        <Link 
+        <Link
           href={isPremium ? "/premium" : "/"}
           className={`px-6 py-2.5 border text-xs font-bold uppercase tracking-wider rounded-xs transition-all ${
-            isPremium 
+            isPremium
               ? "bg-amber-400 border-amber-400 text-zinc-950 hover:bg-amber-500"
               : "bg-zinc-900 border-zinc-900 text-white hover:bg-zinc-800"
           }`}
@@ -38,99 +100,147 @@ export default function ProductDetail({ productId, isPremium }) {
   }
 
   const isWishlisted = isInWishlist(product.id);
-  const relatedProducts = PRODUCTS
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
-
-  const incrementQty = () => setQuantity((q) => q + 1);
+  const allImages = product.allImages?.length ? product.allImages : [displayImage];
+  const incrementQty = () => setQuantity((q) => (q < availableStock ? q + 1 : q));
   const decrementQty = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    if (isOutOfStock) return;
+    const itemToAdd = matchedVariant
+      ? {
+          ...product,
+          name: `${product.name} (${matchedVariant.title || Object.values(selectedOptions).join(" / ")})`,
+          price: displayPrice,
+          image: displayImage,
+        }
+      : product;
+    addToCart(itemToAdd, quantity, matchedVariant?.id || null);
   };
 
   return (
-    <div className={`min-h-screen py-16 sm:py-24 transition-colors duration-500 relative ${
-      isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
-    }`}>
+    <div
+      className={`min-h-screen py-16 sm:py-24 transition-colors duration-500 relative ${
+        isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
+      }`}
+    >
       <div className="w-full px-6 sm:px-12 lg:px-16 mx-auto">
-        
-        {/* Breadcrumb path */}
         <div className="flex items-center gap-2 text-[10px] sm:text-xs tracking-wider uppercase text-zinc-500 mb-8 sm:mb-12 select-none">
-          <Link href={isPremium ? "/premium" : "/"} className="hover:text-zinc-400">Home</Link>
+          <Link href={isPremium ? "/premium" : "/"} className="hover:text-zinc-400">
+            Home
+          </Link>
           <span>/</span>
-          <span className="text-zinc-400">{product.category}</span>
+          <Link href={`${isPremium ? "/premium" : ""}/shop?category=${encodeURIComponent(product.category)}`} className="text-zinc-400 hover:underline">
+            {product.category}
+          </Link>
           <span>/</span>
           <span className={isPremium ? "text-amber-400" : "text-zinc-900"}>{product.name}</span>
         </div>
 
-        {/* Product Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-          
-          {/* Left Column: Image Box */}
-          <div className="relative w-full aspect-square flex items-center justify-center">
-            
-            <div className={`w-full h-full rounded-sm overflow-hidden flex items-center justify-center p-12 transition-colors duration-500 ${
-              isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
-            }`}>
-              <div className="relative w-[100%] h-[100%] scale-150">
-                <Image
-                  src={product.image}
-                  alt={product.name}
-                  fill
-                  className="object-contain"
-                  priority
-                  sizes="600px"
-                />
+          {/* Left Column: Image Box + Gallery Thumbnails */}
+          <div className="space-y-4">
+            <div className="relative w-full aspect-square flex items-center justify-center">
+              <div
+                className={`w-full h-full rounded-sm overflow-hidden flex items-center justify-center p-12 transition-colors duration-500 ${
+                  isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
+                }`}
+              >
+                <div className="relative w-[100%] h-[100%] scale-150">
+                  <Image
+                    src={displayImage}
+                    alt={product.name}
+                    fill
+                    className="object-contain"
+                    priority
+                    sizes="600px"
+                  />
+                </div>
               </div>
+
+              <button
+                onClick={() => toggleWishlist(product)}
+                className={`absolute top-6 right-6 w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-md active:scale-90 border backdrop-blur-xs cursor-pointer ${
+                  isPremium
+                    ? "bg-zinc-900/80 hover:bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-amber-400"
+                    : "bg-white/80 hover:bg-white border-zinc-200 text-zinc-500 hover:text-red-500"
+                }`}
+                aria-label="Add to Wishlist"
+              >
+                <svg
+                  className={`w-5 h-5 transition-transform duration-300 ${
+                    isWishlisted
+                      ? isPremium
+                        ? "fill-current text-amber-400 scale-110"
+                        : "fill-current text-red-500 scale-110"
+                      : "fill-none"
+                  }`}
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
+                </svg>
+              </button>
             </div>
 
-            {/* Wishlist Heart Button Overlay */}
-            <button
-              onClick={() => toggleWishlist(product)}
-              className={`absolute top-6 right-6 w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-md active:scale-90 border backdrop-blur-xs cursor-pointer ${
-                isPremium
-                  ? "bg-zinc-900/80 hover:bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-amber-400"
-                  : "bg-white/80 hover:bg-white border-zinc-200 text-zinc-500 hover:text-red-500"
-              }`}
-              aria-label="Add to Wishlist"
-            >
-              <svg
-                className={`w-5 h-5 transition-transform duration-300 ${
-                  isWishlisted
-                    ? isPremium
-                      ? "fill-current text-amber-400 scale-110"
-                      : "fill-current text-red-500 scale-110"
-                    : "fill-none"
-                }`}
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                />
-              </svg>
-            </button>
-
+            {allImages.length > 1 && (
+              <div className="flex gap-3 overflow-x-auto pb-1">
+                {allImages.map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedImage(img)}
+                    className={`relative w-20 h-20 flex-shrink-0 rounded-xs overflow-hidden border transition-all cursor-pointer ${
+                      displayImage === img
+                        ? isPremium
+                          ? "border-amber-400 ring-1 ring-amber-400"
+                          : "border-[#1e5f5a] ring-1 ring-[#1e5f5a]"
+                        : isPremium
+                          ? "border-zinc-800 bg-zinc-900"
+                          : "border-zinc-200 bg-[#f4f4f4]"
+                    }`}
+                  >
+                    <Image src={img} alt={`${product.name} ${idx + 1}`} fill className="object-contain p-2" sizes="80px" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Right Column: Descriptions and purchase triggers */}
+          {/* Right Column */}
           <div className="flex flex-col gap-6 lg:gap-8">
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3">
-                <span className={`text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-xs border ${
-                  isPremium 
-                    ? "bg-amber-400/10 text-amber-400 border-amber-400/20"
-                    : "bg-zinc-100 text-zinc-800 border-zinc-200"
-                }`}>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  className={`text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-xs border ${
+                    isPremium
+                      ? "bg-amber-400/10 text-amber-400 border-amber-400/20"
+                      : "bg-zinc-100 text-zinc-800 border-zinc-200"
+                  }`}
+                >
                   {product.category}
                 </span>
                 {product.tag && (
                   <span className="text-[10px] text-zinc-400 uppercase tracking-widest">{product.tag}</span>
                 )}
+                {Array.isArray(product.marks) &&
+                  product.marks.map((mark) => (
+                    <span
+                      key={mark.id}
+                      className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xs border"
+                      style={{
+                        backgroundColor: `${mark.color}15`,
+                        borderColor: `${mark.color}40`,
+                        color: mark.color,
+                      }}
+                    >
+                      {mark.name}
+                    </span>
+                  ))}
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight mt-2">
@@ -138,16 +248,19 @@ export default function ProductDetail({ productId, isPremium }) {
               </h1>
             </div>
 
-            {/* Star Rating Layout */}
             <div className="flex items-center gap-2 select-none border-b pb-6 border-dashed border-zinc-800/10 dark:border-zinc-800">
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
                   <svg
                     key={i}
                     className={`w-4 h-4 fill-current ${
-                      i < Math.floor(product.rating) 
-                        ? isPremium ? "text-amber-400" : "text-zinc-900"
-                        : isPremium ? "text-zinc-700" : "text-zinc-200"
+                      i < Math.floor(product.rating || 4.8)
+                        ? isPremium
+                          ? "text-amber-400"
+                          : "text-zinc-900"
+                        : isPremium
+                          ? "text-zinc-700"
+                          : "text-zinc-200"
                     }`}
                     viewBox="0 0 20 20"
                   >
@@ -155,41 +268,77 @@ export default function ProductDetail({ productId, isPremium }) {
                   </svg>
                 ))}
               </div>
-              <span className={`text-sm font-semibold ${isPremium ? "text-zinc-300" : "text-zinc-700"}`}>
-                {product.rating}
+              <span className={`text-sm font-semibold ${isPremium ? "text-zinc-200" : "text-zinc-800"}`}>
+                {product.rating || 4.8}
               </span>
-              <span className="text-sm text-zinc-400">
-                ({product.reviews} customer reviews)
+              <span className="text-xs text-zinc-400">({product.reviews || "120"} customer reviews)</span>
+            </div>
+
+            <div className="flex items-baseline gap-3">
+              <span className="text-3xl font-light tracking-tight">₹{displayPrice}</span>
+              {product.mrp && Number(product.mrp) > Number(displayPrice) && (
+                <span className="text-base text-zinc-400 line-through">₹{Number(product.mrp).toFixed(2)}</span>
+              )}
+              <span className={`text-xs font-semibold ml-auto ${isOutOfStock ? "text-red-500" : "text-teal-600"}`}>
+                {isOutOfStock ? "Out of Stock" : `${availableStock} in stock`}
               </span>
             </div>
 
-            {/* Price tag */}
-            <div className="text-3xl font-light tracking-tight">
-              ₹{product.price}
-            </div>
-
-            {/* Sub descriptions */}
-            <p className={`text-sm leading-relaxed font-light ${
-              isPremium ? "text-zinc-300" : "text-zinc-600"
-            }`}>
-              {product.desc}
+            <p className={`text-sm leading-relaxed font-light ${isPremium ? "text-zinc-300" : "text-zinc-600"}`}>
+              {product.desc || product.description}
             </p>
 
-            {/* Quantity and Cart buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 items-stretch mt-4 border-t border-b py-6 border-zinc-800/10 dark:border-zinc-800">
-              
-              {/* Quantity incrementor */}
-              <div className={`flex items-center justify-between border w-full sm:w-32 px-3 py-3 rounded-xs ${
-                isPremium ? "border-zinc-800 bg-[#09090b]" : "border-zinc-300 bg-white"
-              }`}>
-                <button 
+            {/* Variant / Option Selectors */}
+            {product.hasVariants && Array.isArray(product.options) && product.options.length > 0 && (
+              <div className="space-y-4">
+                {product.options.map((opt) => (
+                  <div key={opt.id || opt.name} className="space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 block">
+                      {opt.name}: <span className={isPremium ? "text-amber-400" : "text-zinc-900"}>{selectedOptions[opt.name]}</span>
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {(opt.values || []).map((val) => {
+                        const active = selectedOptions[opt.name] === val;
+                        return (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => setSelectedOptions((prev) => ({ ...prev, [opt.name]: val }))}
+                            className={`px-3.5 py-2 text-xs font-semibold rounded-xs border transition-all cursor-pointer ${
+                              active
+                                ? isPremium
+                                  ? "border-amber-400 bg-amber-400/15 text-amber-400"
+                                  : "border-[#1e5f5a] bg-[#1e5f5a] text-white"
+                                : isPremium
+                                  ? "border-zinc-800 bg-zinc-900 text-zinc-300"
+                                  : "border-zinc-300 bg-white text-zinc-700"
+                            }`}
+                          >
+                            {val}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Quantity & Add to Cart */}
+            <div className="flex flex-col sm:flex-row gap-4 items-stretch mt-2 border-t border-b py-6 border-zinc-800/10 dark:border-zinc-800">
+              <div
+                className={`flex items-center justify-between border w-full sm:w-32 px-3 py-3 rounded-xs ${
+                  isPremium ? "border-zinc-800 bg-[#09090b]" : "border-zinc-300 bg-white"
+                }`}
+              >
+                <button
                   onClick={decrementQty}
                   className="text-lg px-2 text-zinc-400 hover:text-zinc-200 cursor-pointer select-none"
                 >
                   −
                 </button>
                 <span className="text-sm font-bold">{quantity}</span>
-                <button 
+                <button
                   onClick={incrementQty}
                   className="text-lg px-2 text-zinc-400 hover:text-zinc-200 cursor-pointer select-none"
                 >
@@ -197,28 +346,55 @@ export default function ProductDetail({ productId, isPremium }) {
                 </button>
               </div>
 
-              {/* Add to cart trigger */}
               <button
                 onClick={handleAddToCart}
-                className={`flex-grow py-3 px-8 text-xs font-bold uppercase tracking-wider transition-all duration-300 rounded-xs active:scale-[0.98] cursor-pointer text-center ${
+                disabled={isOutOfStock}
+                className={`flex-grow py-3 px-8 text-xs font-bold uppercase tracking-wider transition-all duration-300 rounded-xs active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-center ${
                   isPremium
-                    ? "bg-amber-400 text-zinc-950 hover:bg-amber-500 shadow-[0_0_20px_rgba(251,191,36,0.2)]"
-                    : "bg-zinc-900 text-white hover:bg-zinc-800"
+                    ? "bg-amber-400 text-zinc-950 hover:bg-amber-500 shadow-[0_0_20px_rgba(251,191,36,0.2)] cursor-pointer"
+                    : "bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
                 }`}
               >
-                Add to Cart
+                {isOutOfStock ? "Out of Stock" : "Add to Cart"}
               </button>
-
             </div>
 
-            {/* Tabbed Info details */}
-            <div className="mt-4">
+            {/* External Marketplace Links from CPanel */}
+            {Array.isArray(product.links) && product.links.length > 0 && (
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                  Also Available On
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {product.links.map((link) => (
+                    <a
+                      key={link.id || link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`px-4 py-2 text-xs font-semibold border rounded-xs transition-colors ${
+                        isPremium
+                          ? "border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-amber-400"
+                          : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900"
+                      }`}
+                    >
+                      Buy on {link.platformName || link.platform?.name || "Store"} →
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tabbed Info Details */}
+            <div className="mt-2">
               <div className="flex border-b border-zinc-800/10 dark:border-zinc-800 gap-6 text-sm">
                 <button
                   onClick={() => setActiveTab("description")}
                   className={`pb-3 font-semibold transition-all relative cursor-pointer ${
                     activeTab === "description"
-                      ? isPremium ? "text-amber-400" : "text-zinc-900 border-b-2 border-zinc-900"
+                      ? isPremium
+                        ? "text-amber-400"
+                        : "text-zinc-900 border-b-2 border-zinc-900"
                       : "text-zinc-500 hover:text-zinc-400"
                   }`}
                 >
@@ -231,7 +407,9 @@ export default function ProductDetail({ productId, isPremium }) {
                   onClick={() => setActiveTab("usage")}
                   className={`pb-3 font-semibold transition-all relative cursor-pointer ${
                     activeTab === "usage"
-                      ? isPremium ? "text-amber-400" : "text-zinc-900 border-b-2 border-zinc-900"
+                      ? isPremium
+                        ? "text-amber-400"
+                        : "text-zinc-900 border-b-2 border-zinc-900"
                       : "text-zinc-500 hover:text-zinc-400"
                   }`}
                 >
@@ -242,41 +420,47 @@ export default function ProductDetail({ productId, isPremium }) {
                 </button>
               </div>
 
-              <div className="py-6 text-xs sm:text-sm leading-relaxed text-zinc-500 font-light">
+              <div className="py-6 text-xs sm:text-sm leading-relaxed text-zinc-500 font-light space-y-3">
                 {activeTab === "description" ? (
-                  <p>{product.details}</p>
+                  <p>{product.details || product.desc || product.description}</p>
                 ) : (
-                  <ul className="list-disc pl-5 flex flex-col gap-2">
-                    <li>100% skin safe formulas and premium natural extracts.</li>
-                    <li>Sustainably sourced ingredients from certified organic labs.</li>
-                    <li>Directions: Apply small quantity onto cleansed area morning and night. Massage gently in upward sweeps.</li>
-                  </ul>
+                  <>
+                    {product.directions && (
+                      <div>
+                        <strong className={isPremium ? "text-zinc-200" : "text-zinc-800"}>Directions: </strong>
+                        <span>{product.directions}</span>
+                      </div>
+                    )}
+                    {product.ingredients && (
+                      <div>
+                        <strong className={isPremium ? "text-zinc-200" : "text-zinc-800"}>Ingredients: </strong>
+                        <span>{product.ingredients}</span>
+                      </div>
+                    )}
+                    {!product.directions && !product.ingredients && (
+                      <ul className="list-disc pl-5 flex flex-col gap-2">
+                        <li>100% skin safe formulas and premium natural extracts.</li>
+                        <li>Sustainably sourced ingredients from certified organic labs.</li>
+                        <li>Directions: Apply small quantity onto cleansed area morning and night. Massage gently in upward sweeps.</li>
+                      </ul>
+                    )}
+                  </>
                 )}
               </div>
             </div>
-
           </div>
-
         </div>
 
-        {/* Related Products Carousel */}
         {relatedProducts.length > 0 && (
           <div className="mt-24 sm:mt-32 border-t pt-16 border-zinc-800/10 dark:border-zinc-800">
-            <h2 className="text-2xl font-semibold tracking-tight mb-12">
-              You May Also Like
-            </h2>
+            <h2 className="text-2xl font-semibold tracking-tight mb-12">You May Also Like</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {relatedProducts.map((related) => (
-                <ProductCard 
-                  key={related.id} 
-                  product={related} 
-                  isPremium={isPremium} 
-                />
+                <ProductCard key={related.id} product={related} isPremium={isPremium} />
               ))}
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

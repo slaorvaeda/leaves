@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import Preloader from "@/components/ui/Preloader";
 import PremiumButton from "@/components/ui/PremiumButton";
 import { LayoutProvider } from "@/context/LayoutContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { CartWishlistProvider } from "@/context/CartWishlistContext";
 
 const poppins = Poppins({
@@ -27,15 +28,17 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col bg-[#FDFBF7] text-zinc-900 font-sans antialiased">
         <LayoutProvider>
-          <CartWishlistProvider>
-            <Preloader />
-            <Navbar />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
-            <PremiumButton />
-          </CartWishlistProvider>
+          <AuthProvider>
+            <CartWishlistProvider>
+              <Preloader />
+              <Navbar />
+              <main className="flex-grow">
+                {children}
+              </main>
+              <Footer />
+              <PremiumButton />
+            </CartWishlistProvider>
+          </AuthProvider>
         </LayoutProvider>
       </body>
     </html>

@@ -6,54 +6,77 @@ import { useCartWishlist } from "@/context/CartWishlistContext";
 
 export default function ProductCard({ product, isPremium }) {
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
-  
   const isWishlisted = isInWishlist(product.id);
-  const productLink = isPremium ? `/premium/product/${product.id}` : `/product/${product.id}`;
 
-  // Determine color variables based on Premium mode
-  const textTitleColor = isPremium 
-    ? "text-zinc-100 group-hover/card:text-amber-400" 
-    : "text-zinc-900 group-hover/card:text-orange-600";
+  const productLink = isPremium ? `/premium/product/${product.id}` : `/product/${product.id}`;
+  const secondaryImage = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : null;
+  const isOutOfStock = product.stock !== undefined && Number(product.stock) <= 0;
+
+  const textTitleColor = isPremium
+    ? "text-zinc-100 group-hover/card:text-amber-400"
+    : "text-zinc-900 group-hover/card:text-teal-700";
+
   const textDescColor = isPremium ? "text-zinc-400" : "text-zinc-500";
   const starsColor = isPremium ? "text-amber-400" : "text-zinc-900";
   const starsBgColor = isPremium ? "text-zinc-700" : "text-zinc-200";
 
   return (
-    <div className={`flex flex-col gap-4 group/card transition-colors duration-500 w-full ${
-      isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
-    }`}>
-      {/* Image Container & Wishlist controls */}
+    <div className="flex flex-col gap-4 group/card">
       <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center">
-        
-        {/* Link wrapping image container for click details */}
-        <Link 
+        <Link
           href={productLink}
           className={`absolute inset-0 z-0 flex items-center justify-center p-8 transition-colors duration-500 ${
             isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
           }`}
         >
-          {/* Product centered image */}
           <div className="relative w-[100%] h-[100%] transition-transform duration-500 group-hover/card:scale-165 scale-150">
             <Image
-              src={product.image}
+              src={product.image || product.imageUrl || "/prod_ceramide.png"}
               alt={product.name}
               fill
-              className="object-contain"
+              className={`object-contain transition-opacity duration-300 ${secondaryImage ? "group-hover/card:opacity-0" : ""}`}
               sizes="300px"
             />
+            {secondaryImage && (
+              <Image
+                src={secondaryImage}
+                alt={`${product.name} preview`}
+                fill
+                className="object-contain opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"
+                sizes="300px"
+              />
+            )}
           </div>
         </Link>
 
-        {/* "New" Badge in top left corner */}
-        {product.tag === "New" && (
-          <span className={`absolute top-4 left-4 z-10 text-[9px] uppercase font-bold tracking-wider px-3 py-1.5 rounded-xs select-none border transition-colors ${
-            isPremium 
-              ? "bg-zinc-900 text-amber-400 border-amber-400/20" 
-              : "bg-white text-zinc-800 border-zinc-200"
-          }`}>
+        {/* Tag / Mark Badges */}
+        {Array.isArray(product.marks) && product.marks.length > 0 ? (
+          <div className="absolute top-4 left-4 z-10 flex flex-wrap gap-1">
+            {product.marks.slice(0, 2).map((mark) => (
+              <span
+                key={mark.id}
+                className="text-[9px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-xs select-none border"
+                style={{
+                  backgroundColor: `${mark.color}20`,
+                  borderColor: `${mark.color}50`,
+                  color: mark.color,
+                }}
+              >
+                {mark.name}
+              </span>
+            ))}
+          </div>
+        ) : product.tag === "New" ? (
+          <span
+            className={`absolute top-4 left-4 z-10 text-[9px] uppercase font-bold tracking-wider px-3 py-1.5 rounded-xs select-none border transition-colors ${
+              isPremium
+                ? "bg-zinc-900 text-amber-400 border-amber-400/20"
+                : "bg-white text-zinc-800 border-zinc-200"
+            }`}
+          >
             New
           </span>
-        )}
+        ) : null}
 
         {/* Wishlist Heart Button */}
         <button
@@ -88,7 +111,6 @@ export default function ProductCard({ product, isPremium }) {
             />
           </svg>
         </button>
-
       </div>
 
       {/* Product Details Section */}
@@ -98,9 +120,9 @@ export default function ProductCard({ product, isPremium }) {
             {product.name}
           </h3>
         </Link>
-        
-        <p className={`text-xs sm:text-sm font-light leading-relaxed min-h-[40px] ${textDescColor}`}>
-          {product.desc}
+
+        <p className={`text-xs sm:text-sm font-light leading-relaxed min-h-[40px] line-clamp-2 ${textDescColor}`}>
+          {product.desc || product.description}
         </p>
 
         {/* Star Rating Layout */}
@@ -110,7 +132,7 @@ export default function ProductCard({ product, isPremium }) {
               <svg
                 key={i}
                 className={`w-3.5 h-3.5 fill-current ${
-                  i < Math.floor(product.rating) ? starsColor : starsBgColor
+                  i < Math.floor(product.rating || 4.8) ? starsColor : starsBgColor
                 }`}
                 viewBox="0 0 20 20"
               >
@@ -119,24 +141,25 @@ export default function ProductCard({ product, isPremium }) {
             ))}
           </div>
           <span className={`text-xs font-semibold ${isPremium ? "text-zinc-300" : "text-zinc-700"}`}>
-            {product.rating}
+            {product.rating || 4.8}
           </span>
           <span className="text-xs text-zinc-400">
-            ({product.reviews} Reviews)
+            ({product.reviews || "120"} Reviews)
           </span>
         </div>
       </div>
 
       {/* Quick Add Action Button */}
-      <button 
-        onClick={() => addToCart(product, 1)}
-        className={`w-full py-3 mt-2 border text-xs font-bold uppercase tracking-wider text-center transition-all duration-300 rounded-xs active:scale-[0.98] cursor-pointer ${
+      <button
+        onClick={() => !isOutOfStock && addToCart(product, 1)}
+        disabled={isOutOfStock}
+        className={`w-full py-3 mt-2 border text-xs font-bold uppercase tracking-wider text-center transition-all duration-300 rounded-xs active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${
           isPremium
-            ? "bg-zinc-900 hover:bg-amber-400 text-zinc-100 hover:text-zinc-950 border-zinc-800 hover:border-amber-400"
-            : "bg-white hover:bg-zinc-50 border-zinc-900 text-zinc-900"
+            ? "bg-zinc-900 hover:bg-amber-400 text-zinc-100 hover:text-zinc-950 border-zinc-800 hover:border-amber-400 cursor-pointer"
+            : "bg-white hover:bg-zinc-50 border-zinc-900 text-zinc-900 cursor-pointer"
         }`}
       >
-        Quick Add | {product.price}
+        {isOutOfStock ? "Out of Stock" : `Quick Add | ₹${product.price}`}
       </button>
     </div>
   );

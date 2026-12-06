@@ -31,7 +31,7 @@ export default function CustomerVideos({ isPremium }) {
   const VIDEOS = [
     {
       id: 1,
-      videoUrl: "/original-396ebf73041764c4b0bcb70a4b94a17f.mp4#t=0,10",
+      videoUrl: "/gemini_generated_video_4521c627_gwr_video_mvp.mp4",
       productImage: "/prod_cleanser1.png",
       title: "Facebath Deep Cleansing Facewash All Skin Types...",
       price: "399",
@@ -40,7 +40,7 @@ export default function CustomerVideos({ isPremium }) {
     },
     {
       id: 2,
-      videoUrl: "/original-396ebf73041764c4b0bcb70a4b94a17f.mp4#t=5,15",
+      videoUrl: "/gemini_generated_video_f43fef9f_gwr_video_mvp.mp4",
       productImage: "/prod_ceramide1.png",
       title: "Sunstalker Korea 3-1 Water Based Moisturiser | Serum | Sunscreen...",
       price: "491",

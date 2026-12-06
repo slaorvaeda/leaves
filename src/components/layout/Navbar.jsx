@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useLayout } from "@/context/LayoutContext";
 import { useCartWishlist } from "@/context/CartWishlistContext";
+import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 
 const NAV_LINKS = [
@@ -65,6 +66,7 @@ const PLACEHOLDERS = [
 export default function Navbar() {
   const { isPremium } = useLayout();
   const { cart, wishlist } = useCartWishlist();
+  const { isAuthenticated, customer, logout } = useAuth();
   const router = useRouter();
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -417,16 +419,33 @@ export default function Navbar() {
                       Wishlist
                     </Link>
                     <hr className={`my-1 ${isPremium ? "border-zinc-800" : "border-zinc-100"}`} />
-                    <button
-                      className={`w-full text-left block px-4 py-2 text-xs ${
-                        isPremium 
-                          ? "text-red-400 hover:bg-red-950/20" 
-                          : "text-red-600 hover:bg-red-50"
-                      }`}
-                      onClick={() => setProfileOpen(false)}
-                    >
-                      Log Out
-                    </button>
+                    {isAuthenticated ? (
+                      <button
+                        className={`w-full text-left block px-4 py-2 text-xs cursor-pointer ${
+                          isPremium
+                            ? "text-red-400 hover:bg-red-950/20"
+                            : "text-red-600 hover:bg-red-50"
+                        }`}
+                        onClick={() => {
+                          logout();
+                          setProfileOpen(false);
+                        }}
+                      >
+                        Log Out ({customer?.name?.split(" ")[0] || "Account"})
+                      </button>
+                    ) : (
+                      <Link
+                        href="/account/profile"
+                        className={`block px-4 py-2 text-xs font-semibold ${
+                          isPremium
+                            ? "text-amber-400 hover:bg-amber-500/10"
+                            : "text-[#1e5f5a] hover:bg-zinc-50"
+                        }`}
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        Sign In / Register
+                      </Link>
+                    )}
                   </div>
                 </>
               )}
