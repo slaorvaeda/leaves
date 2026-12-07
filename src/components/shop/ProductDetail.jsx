@@ -6,6 +6,7 @@ import Link from "next/link";
 import { fetchProductDetails, fetchStoreProducts } from "@/utils/catalog";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import ProductCard from "@/components/ui/ProductCard";
+import { ProductDetailSkeleton } from "@/components/ui/Skeletons";
 
 export default function ProductDetail({ productId, isPremium }) {
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
@@ -65,15 +66,7 @@ export default function ProductDetail({ productId, isPremium }) {
   const isOutOfStock = availableStock <= 0;
 
   if (loading) {
-    return (
-      <div
-        className={`min-h-[70vh] flex items-center justify-center ${
-          isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
-        }`}
-      >
-        <div className="h-9 w-9 border-2 border-current border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <ProductDetailSkeleton isPremium={isPremium} />;
   }
 
   if (!product) {
@@ -119,7 +112,7 @@ export default function ProductDetail({ productId, isPremium }) {
 
   return (
     <div
-      className={`min-h-screen py-16 sm:py-24 transition-colors duration-500 relative ${
+      className={`min-h-screen py-2 sm:py-2 transition-colors duration-500 relative ${
         isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
       }`}
     >
@@ -137,9 +130,32 @@ export default function ProductDetail({ productId, isPremium }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-          {/* Left Column: Image Box + Gallery Thumbnails */}
-          <div className="space-y-4">
-            <div className="relative w-full aspect-square flex items-center justify-center">
+          {/* Left Column: Gallery Thumbnails (Left) + Main Image Box */}
+          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 items-start">
+            {allImages.length > 1 && (
+              <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto scrollbar-none w-full sm:w-16 md:w-20 sm:max-h-[520px] flex-shrink-0 pb-1 sm:pb-0">
+                {allImages.map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedImage(img)}
+                    className={`relative w-16 h-16 md:w-20 md:h-20 flex-shrink-0 rounded-xs overflow-hidden border transition-all cursor-pointer ${
+                      displayImage === img
+                        ? isPremium
+                          ? "border-amber-400 ring-1 ring-amber-400"
+                          : "border-[#1e5f5a] ring-1 ring-[#1e5f5a]"
+                        : isPremium
+                          ? "border-zinc-800 bg-zinc-900"
+                          : "border-zinc-200 bg-[#f4f4f4]"
+                    }`}
+                  >
+                    <Image src={img} alt={`${product.name} ${idx + 1}`} fill className="object-contain p-1.5" sizes="80px" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="relative flex-1 w-full aspect-square flex items-center justify-center">
               <div
                 className={`w-full h-full rounded-sm overflow-hidden flex items-center justify-center transition-colors duration-500 ${
                   isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
@@ -186,29 +202,6 @@ export default function ProductDetail({ productId, isPremium }) {
                 </svg>
               </button>
             </div>
-
-            {allImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-1">
-                {allImages.map((img, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setSelectedImage(img)}
-                    className={`relative w-20 h-20 flex-shrink-0 rounded-xs overflow-hidden border transition-all cursor-pointer ${
-                      displayImage === img
-                        ? isPremium
-                          ? "border-amber-400 ring-1 ring-amber-400"
-                          : "border-[#1e5f5a] ring-1 ring-[#1e5f5a]"
-                        : isPremium
-                          ? "border-zinc-800 bg-zinc-900"
-                          : "border-zinc-200 bg-[#f4f4f4]"
-                    }`}
-                  >
-                    <Image src={img} alt={`${product.name} ${idx + 1}`} fill className="object-contain p-2" sizes="80px" />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* Right Column */}
@@ -454,7 +447,7 @@ export default function ProductDetail({ productId, isPremium }) {
         {relatedProducts.length > 0 && (
           <div className="mt-24 sm:mt-32 border-t pt-16 border-zinc-800/10 dark:border-zinc-800">
             <h2 className="text-2xl font-semibold tracking-tight mb-12">You May Also Like</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {relatedProducts.map((related) => (
                 <ProductCard key={related.id} product={related} isPremium={isPremium} />
               ))}

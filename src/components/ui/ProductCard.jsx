@@ -21,8 +21,8 @@ export default function ProductCard({ product, isPremium }) {
   const starsBgColor = isPremium ? "text-zinc-700" : "text-zinc-200";
 
   return (
-    <div className="flex flex-col gap-4 group/card">
-      <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center">
+    <div className="h-full flex flex-col gap-2.5 group/card">
+      <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center shrink-0">
         <Link
           href={productLink}
           className={`absolute inset-0 z-0 flex items-center justify-center transition-colors duration-500 ${isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
@@ -110,19 +110,19 @@ export default function ProductCard({ product, isPremium }) {
       </div>
 
       {/* Product Details Section */}
-      <div className="flex flex-col gap-1.5 px-0.5">
+      <div className="flex-1 flex flex-col gap-1 px-0.5">
         <Link href={productLink}>
-          <h3 className={`font-semibold text-lg tracking-tight leading-snug transition-colors duration-300 ${textTitleColor}`}>
+          <h3 className={`font-semibold text-base sm:text-lg tracking-tight leading-snug line-clamp-1 transition-colors duration-300 ${textTitleColor}`}>
             {product.name}
           </h3>
         </Link>
 
-        <p className={`text-xs sm:text-sm font-light leading-relaxed min-h-[40px] line-clamp-2 ${textDescColor}`}>
+        <p className={`text-xs sm:text-sm font-light leading-snug line-clamp-2 min-h-[38px] ${textDescColor}`}>
           {product.desc || product.description}
         </p>
 
         {/* Star Rating Layout */}
-        <div className="flex items-center gap-1.5 mt-1 select-none">
+        <div className="flex items-center gap-1.5 mt-auto pt-1 select-none">
           <div className="flex items-center gap-0.5">
             {[...Array(5)].map((_, i) => (
               <svg
@@ -148,7 +148,7 @@ export default function ProductCard({ product, isPremium }) {
       <button
         onClick={() => !isOutOfStock && addToCart(product, 1)}
         disabled={isOutOfStock}
-        className={`w-full py-3 mt-2 border text-xs font-bold uppercase tracking-wider text-center transition-all duration-300 rounded-xs active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${isPremium
+        className={`w-full py-2.5 mt-1 border text-xs font-bold uppercase tracking-wider text-center transition-all duration-300 rounded-xs active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${isPremium
             ? "bg-zinc-900 hover:bg-amber-400 text-zinc-100 hover:text-zinc-950 border-zinc-800 hover:border-amber-400 cursor-pointer"
             : "bg-white hover:bg-zinc-50 border-zinc-900 text-zinc-900 cursor-pointer"
           }`}

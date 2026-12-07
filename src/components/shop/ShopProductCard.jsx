@@ -38,16 +38,16 @@ export default function ShopProductCard({ product, isPremium }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 group/card">
+    <div className="h-full flex flex-col gap-2.5 group/card">
       {/* Image Card */}
       <div
-        className={`relative w-full aspect-[4/4.2] rounded-xl overflow-hidden flex items-center justify-center transition-colors duration-300 ${
+        className={`relative w-full aspect-[4/4] rounded-3xl overflow-hidden flex items-center justify-center shrink-0 transition-colors duration-300 border-1 border-zinc-300 border-dashed mt-5 ${
           isPremium
             ? "bg-zinc-900/60 border border-zinc-800"
             : "bg-[#f4f4f4]"
         }`}
       >
-        <Link href={productLink} className="absolute inset-0 z-0 flex items-center justify-center p-4">
+        <Link href={productLink} className="absolute inset-0 z-0 flex items-center justify-center">
           <div className="relative w-full h-full">
             <Image
               src={product.image || product.imageUrl || "/prod_ceramide.png"}
@@ -168,7 +168,7 @@ export default function ShopProductCard({ product, isPremium }) {
       </div>
 
       {/* Product Meta */}
-      <div className="flex flex-col gap-1 px-0.5">
+      <div className="flex-1 flex flex-col gap-1 px-0.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-zinc-500 truncate">
             {product.category || "Skin Care"}
@@ -195,7 +195,7 @@ export default function ShopProductCard({ product, isPremium }) {
           </h3>
         </Link>
 
-        <div className="flex items-baseline gap-2 mt-0.5">
+        <div className="flex items-baseline gap-2 mt-auto pt-0.5">
           <span className={`text-sm sm:text-base font-bold ${isPremium ? "text-amber-400" : "text-zinc-900"}`}>
             ₹{numericPrice.toFixed(2)}
           </span>

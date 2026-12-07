@@ -4,16 +4,27 @@ import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { fetchStoreProducts, isPremiumProduct } from "@/utils/catalog";
+import { GoldLineupCardSkeleton } from "@/components/ui/Skeletons";
 
 export default function GoldLineup() {
   const scrollRef = useRef(null);
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchStoreProducts().then((all) => {
-      const premiumList = all.filter(isPremiumProduct);
-      setProducts((premiumList.length > 0 ? premiumList : all).slice(0, 10));
-    });
+    let active = true;
+    fetchStoreProducts()
+      .then((all) => {
+        if (!active) return;
+        const premiumList = all.filter(isPremiumProduct);
+        setProducts((premiumList.length > 0 ? premiumList : all).slice(0, 10));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleScroll = (direction) => {
@@ -43,8 +54,10 @@ export default function GoldLineup() {
             </svg>
           </button>
 
-          <div ref={scrollRef} className="flex gap-8 overflow-x-auto scrollbar-none pb-6 scroll-smooth w-full">
-            {products.map((product) => {
+          <div ref={scrollRef} className="flex gap-4 overflow-x-auto scrollbar-none pb-6 scroll-smooth w-full">
+            {loading
+              ? Array.from({ length: 4 }).map((_, idx) => <GoldLineupCardSkeleton key={idx} />)
+              : products.map((product) => {
               const imgPath = product.image || "/gold_tall.png";
               const isJar = imgPath.includes("jar");
               const isMedium = imgPath.includes("medium");

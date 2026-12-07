@@ -3,9 +3,13 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 
+const BANNERS = [
+  "/banner-1.webp",
+
+];
+
 export default function HeroSlider({ isPremium }) {
   const [currentBanner, setCurrentBanner] = useState(0);
-  const BANNERS = ["/banner1.png", "/banner2.png", "/banner3.png"];
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -25,7 +29,7 @@ export default function HeroSlider({ isPremium }) {
   }, [isPremium]);
 
   return (
-    <section className={`relative w-full h-[400px] sm:h-[600px] lg:h-[650px] overflow-hidden transition-colors duration-500 border-b ${
+    <section className={`relative w-full aspect-[3/1] lg:aspect-auto lg:h-[480px] overflow-hidden transition-colors duration-500 border-b ${
       isPremium ? "border-amber-500/15 bg-zinc-950" : "border-zinc-100 bg-[#FDFBF7]"
     }`}>
       {isPremium ? (
@@ -50,9 +54,8 @@ export default function HeroSlider({ isPremium }) {
           {BANNERS.map((banner, index) => (
             <div
               key={index}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                index === currentBanner ? "opacity-100" : "opacity-0 pointer-events-none"
-              }`}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === currentBanner ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
             >
               <Image
                 src={banner}
@@ -64,18 +67,17 @@ export default function HeroSlider({ isPremium }) {
               />
             </div>
           ))}
-          
+
           {/* Slide Indicators */}
           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
             {BANNERS.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentBanner(index)}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  index === currentBanner
-                    ? "bg-[#1e5f5a] w-6"
-                    : "bg-white/50 hover:bg-white"
-                }`}
+                className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentBanner
+                  ? "bg-[#1e5f5a] w-6"
+                  : "bg-white/50 hover:bg-white"
+                  }`}
                 aria-label={`Go to slide ${index + 1}`}
               />
             ))}

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { AccountPageSkeleton, AccountOrdersSkeleton } from "@/components/ui/Skeletons";
 import { useLayout } from "@/context/LayoutContext";
 
 export default function AccountView({ defaultTab = "profile" }) {
@@ -121,11 +122,7 @@ export default function AccountView({ defaultTab = "profile" }) {
   }`;
 
   if (isLoading) {
-    return (
-      <div className={`min-h-[60vh] flex items-center justify-center ${isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"}`}>
-        <div className="h-8 w-8 border-2 border-current border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <AccountPageSkeleton isPremium={isPremium} />;
   }
 
   return (
@@ -294,7 +291,7 @@ export default function AccountView({ defaultTab = "profile" }) {
             {activeTab === "orders" && (
               <div className="space-y-4">
                 {ordersLoading ? (
-                  <p className="text-xs text-zinc-500">Loading your orders...</p>
+                  <AccountOrdersSkeleton isPremium={isPremium} />
                 ) : orders.length === 0 ? (
                   <div className={`border rounded-sm p-10 text-center ${isPremium ? "border-zinc-800 bg-zinc-900/20" : "border-zinc-200 bg-white"}`}>
                     <p className="text-sm font-medium mb-2">No orders found yet</p>

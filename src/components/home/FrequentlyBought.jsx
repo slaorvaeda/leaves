@@ -2,18 +2,29 @@
 
 import { useRef, useState, useEffect } from "react";
 import ProductCard from "@/components/ui/ProductCard";
+import { ProductCardSkeleton } from "@/components/ui/Skeletons";
 import { fetchStoreProducts, isPremiumProduct } from "@/utils/catalog";
 
 export default function FrequentlyBought({ isPremium }) {
   const scrollRef = useRef(null);
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchStoreProducts().then((all) => {
-      const pool = isPremium ? all : all.filter((p) => !isPremiumProduct(p));
-      const list = (pool.length > 0 ? pool : all).slice(0, 8);
-      setProducts(list);
-    });
+    let active = true;
+    fetchStoreProducts()
+      .then((all) => {
+        if (!active) return;
+        const pool = isPremium ? all : all.filter((p) => !isPremiumProduct(p));
+        const list = (pool.length > 0 ? pool : all).slice(0, 8);
+        setProducts(list);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [isPremium]);
 
   const handleScroll = (direction) => {
@@ -65,12 +76,18 @@ export default function FrequentlyBought({ isPremium }) {
             </svg>
           </button>
 
-          <div ref={scrollRef} className="flex gap-8 overflow-x-auto scrollbar-none pb-6 scroll-smooth w-full">
-            {products.map((product) => (
-              <div key={product.id} className="flex-shrink-0 w-[240px] sm:w-[285px] lg:w-[320px]">
-                <ProductCard product={product} isPremium={isPremium} />
-              </div>
-            ))}
+          <div ref={scrollRef} className="flex items-stretch gap-4 overflow-x-auto scrollbar-none pb-6 scroll-smooth w-full">
+            {loading
+              ? Array.from({ length: 5 }).map((_, idx) => (
+                  <div key={idx} className="flex-shrink-0 w-[240px] sm:w-[285px] lg:w-[320px]">
+                    <ProductCardSkeleton isPremium={isPremium} />
+                  </div>
+                ))
+              : products.map((product) => (
+                  <div key={product.id} className="flex-shrink-0 w-[240px] sm:w-[285px] lg:w-[320px]">
+                    <ProductCard product={product} isPremium={isPremium} />
+                  </div>
+                ))}
           </div>
 
           <button

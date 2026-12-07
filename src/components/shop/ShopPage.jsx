@@ -287,7 +287,7 @@ function ShopContent({ isPremium }) {
 
         {/* Product Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="space-y-3">
                 <div
@@ -321,7 +321,7 @@ function ShopContent({ isPremium }) {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {paginatedProducts.map((product) => (
               <ShopProductCard key={product.id} product={product} isPremium={isPremium} />
             ))}
@@ -381,61 +381,6 @@ function ShopContent({ isPremium }) {
             </button>
           </div>
         )}
-
-        {/* Bottom 3-Column Feature Strip */}
-        <div
-          className={`mt-16 pt-10 border-t grid grid-cols-1 sm:grid-cols-3 gap-8 ${
-            isPremium ? "border-zinc-800" : "border-zinc-200"
-          }`}
-        >
-          <div className="flex items-center gap-4">
-            <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
-                isPremium ? "bg-amber-400/10 text-amber-400" : "bg-[#1e5f5a]/10 text-[#1e5f5a]"
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold">Free Shipping</h3>
-              <p className="text-xs text-zinc-500 mt-0.5">Free shipping for order above ₹999</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
-                isPremium ? "bg-amber-400/10 text-amber-400" : "bg-[#1e5f5a]/10 text-[#1e5f5a]"
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold">Flexible Payment</h3>
-              <p className="text-xs text-zinc-500 mt-0.5">Multiple secure payment options</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div
-              className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
-                isPremium ? "bg-amber-400/10 text-amber-400" : "bg-[#1e5f5a]/10 text-[#1e5f5a]"
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636a9 9 0 010 12.728M5.636 5.636a9 9 0 000 12.728M12 18h.01M8 12a4 4 0 118 0c0 1.657-1.343 3-3 3h-2" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold">24×7 Support</h3>
-              <p className="text-xs text-zinc-500 mt-0.5">We support online all days.</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

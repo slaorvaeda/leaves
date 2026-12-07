@@ -12,9 +12,33 @@ export default function CustomerVideos({ isPremium }) {
   const [userInput, setUserInput] = useState("");
   const scrollContainerRef = useRef(null);
   const videoRefs = useRef({});
+  const sectionRef = useRef(null);
+  const [videosVisible, setVideosVisible] = useState(false);
+  const [loadedVideos, setLoadedVideos] = useState({});
 
   useEffect(() => {
-    // Programmatic play trigger to bypass browser autoplay restrictions
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setVideosVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVideosVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!videosVisible) return;
+    // Programmatic play trigger once section enters viewport
     Object.values(videoRefs.current).forEach((video) => {
       if (video) {
         video.muted = true;
@@ -26,7 +50,7 @@ export default function CustomerVideos({ isPremium }) {
         }
       }
     });
-  }, []);
+  }, [videosVisible]);
 
   const VIDEOS = [
     {
@@ -125,7 +149,7 @@ export default function CustomerVideos({ isPremium }) {
   };
 
   return (
-    <section className={`py-16 border-t transition-colors duration-500 relative ${
+    <section ref={sectionRef} className={`py-16 border-t transition-colors duration-500 relative ${
       isPremium ? "bg-zinc-950/20 border-zinc-900" : "bg-[#FDFBF7] border-zinc-100"
     }`}>
       <div className="w-full px-6 sm:px-12 lg:px-16 mx-auto">
@@ -188,14 +212,23 @@ export default function CustomerVideos({ isPremium }) {
               <div className="relative w-full h-[400px] sm:h-[460px] md:h-[500px]">
                 {/* Rounded, overflow-hidden video box */}
                 <div className="w-full h-full rounded-2xl overflow-hidden bg-zinc-900 shadow-md relative">
+                  {!loadedVideos[item.id] && (
+                    <div className="absolute inset-0 bg-zinc-800/80 animate-pulse z-0" />
+                  )}
                   <video
                     ref={(el) => (videoRefs.current[item.id] = el)}
-                    src={item.videoUrl}
+                    src={videosVisible ? item.videoUrl : undefined}
+                    preload="metadata"
                     loop
                     muted
-                    autoPlay
+                    autoPlay={videosVisible}
                     playsInline
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover/video:scale-105"
+                    onLoadedData={() =>
+                      setLoadedVideos((prev) => ({ ...prev, [item.id]: true }))
+                    }
+                    className={`w-full h-full object-cover transition-all duration-700 group-hover/video:scale-105 ${
+                      loadedVideos[item.id] ? "opacity-100" : "opacity-0"
+                    }`}
                   />
                   
                   {/* Visual Glass gradient shade at the bottom */}
