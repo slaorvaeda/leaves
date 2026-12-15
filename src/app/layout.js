@@ -5,7 +5,6 @@ import Navbar from "@/components/layout/Navbar";
 import TaglineMarquee from "@/components/layout/TaglineMarquee";
 import Footer from "@/components/layout/Footer";
 import Preloader from "@/components/ui/Preloader";
-import PremiumButton from "@/components/ui/PremiumButton";
 import { LayoutProvider } from "@/context/LayoutContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartWishlistProvider } from "@/context/CartWishlistContext";
@@ -44,7 +43,6 @@ export default function RootLayout({ children }) {
               </main>
               <TaglineMarquee />
               <Footer />
-              <PremiumButton />
             </CartWishlistProvider>
           </AuthProvider>
         </LayoutProvider>
