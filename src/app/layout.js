@@ -16,7 +16,6 @@ const dmSans = DM_Sans({
 });
 
 const caveat = Caveat({
-  weight: ["500", "600", "700"],
   variable: "--font-caveat",
   subsets: ["latin"],
 });
