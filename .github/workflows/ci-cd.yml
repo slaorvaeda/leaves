@@ -49,6 +49,7 @@ jobs:
 
       - name: Upload Build Package
         run: |
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no a178473e@66.116.229.214 "mkdir -p ~/leavesherbal.com"
           scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no build.zip a178473e@66.116.229.214:~/leavesherbal.com/build.zip
 
       - name: Extract Build on Server
