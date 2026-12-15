@@ -4,10 +4,22 @@ import Link from "next/link";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import { useLayout } from "@/context/LayoutContext";
 import ProductCard from "@/components/ui/ProductCard";
+import { FEATURES } from "@/config/features";
+import FeatureDisabled from "@/components/ui/FeatureDisabled";
 
 export default function WishlistPage() {
   const { wishlist } = useCartWishlist();
   const { isPremium } = useLayout();
+
+  if (!FEATURES.wishlist) {
+    return (
+      <FeatureDisabled
+        title="Wishlist Coming Soon"
+        description="Saving items to a wishlist is temporarily disabled while we prepare our storefront."
+        isPremium={isPremium}
+      />
+    );
+  }
 
   return (
     <div className={`min-h-screen py-16 sm:py-24 transition-colors duration-500 relative ${

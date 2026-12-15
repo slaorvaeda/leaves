@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCartWishlist } from "@/context/CartWishlistContext";
+import { FEATURES } from "@/config/features";
 
 export default function ShopProductCard({ product, isPremium }) {
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
@@ -85,6 +86,7 @@ export default function ShopProductCard({ product, isPremium }) {
 
         {/* Top-right floating action buttons */}
         <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+          {FEATURES.wishlist && (
           <button
             type="button"
             onClick={(e) => {
@@ -118,6 +120,7 @@ export default function ShopProductCard({ product, isPremium }) {
               />
             </svg>
           </button>
+          )}
 
           <Link
             href={productLink}
@@ -133,6 +136,7 @@ export default function ShopProductCard({ product, isPremium }) {
             </svg>
           </Link>
 
+          {FEATURES.cart && (
           <button
             type="button"
             onClick={handleQuickAdd}
@@ -158,6 +162,7 @@ export default function ShopProductCard({ product, isPremium }) {
               </svg>
             )}
           </button>
+          )}
         </div>
 
         {isOutOfStock && (

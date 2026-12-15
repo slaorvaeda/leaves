@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import api from "@/utils/api";
 import { STORE_ID } from "@/utils/catalog";
+import { FEATURES } from "@/config/features";
 
 const CartWishlistContext = createContext();
 
@@ -117,7 +118,7 @@ export function CartWishlistProvider({ children }) {
   };
 
   const addToCart = async (product, quantity = 1, variantId = null) => {
-    if (!product) return;
+    if (!FEATURES.cart || !product) return;
     const targetProductId = Number(product.id);
     const qty = Number(quantity) || 1;
     setActionLoadingId(targetProductId);
@@ -260,6 +261,7 @@ export function CartWishlistProvider({ children }) {
   };
 
   const toggleWishlist = (product) => {
+    if (!FEATURES.wishlist || !product) return;
     setWishlist((prevWishlist) => {
       const exists = prevWishlist.some((item) => Number(item.id) === Number(product.id));
       if (exists) {

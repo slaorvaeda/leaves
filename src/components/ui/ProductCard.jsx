@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCartWishlist } from "@/context/CartWishlistContext";
+import { FEATURES } from "@/config/features";
 
 export default function ProductCard({ product, isPremium }) {
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
@@ -77,6 +78,7 @@ export default function ProductCard({ product, isPremium }) {
         ) : null}
 
         {/* Wishlist Heart Button */}
+        {FEATURES.wishlist && (
         <button
           onClick={(e) => {
             e.preventDefault();
@@ -107,6 +109,7 @@ export default function ProductCard({ product, isPremium }) {
             />
           </svg>
         </button>
+        )}
       </div>
 
       {/* Product Details Section */}
@@ -145,6 +148,7 @@ export default function ProductCard({ product, isPremium }) {
       </div>
 
       {/* Quick Add Action Button */}
+      {FEATURES.cart && (
       <button
         onClick={() => !isOutOfStock && addToCart(product, 1)}
         disabled={isOutOfStock}
@@ -155,6 +159,7 @@ export default function ProductCard({ product, isPremium }) {
       >
         {isOutOfStock ? "Out of Stock" : `Quick Add | ₹${product.price}`}
       </button>
+      )}
     </div>
   );
 }

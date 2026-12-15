@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { fetchProductDetails, fetchStoreProducts } from "@/utils/catalog";
 import { useCartWishlist } from "@/context/CartWishlistContext";
+import { FEATURES } from "@/config/features";
 import ProductCard from "@/components/ui/ProductCard";
 import { ProductDetailSkeleton } from "@/components/ui/Skeletons";
 
@@ -173,6 +174,7 @@ export default function ProductDetail({ productId, isPremium }) {
                 </div>
               </div>
 
+              {FEATURES.wishlist && (
               <button
                 onClick={() => toggleWishlist(product)}
                 className={`absolute top-6 right-6 w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-md active:scale-90 border backdrop-blur-xs cursor-pointer ${
@@ -201,6 +203,7 @@ export default function ProductDetail({ productId, isPremium }) {
                   />
                 </svg>
               </button>
+              )}
             </div>
           </div>
 
@@ -318,6 +321,7 @@ export default function ProductDetail({ productId, isPremium }) {
             )}
 
             {/* Quantity & Add to Cart */}
+            {FEATURES.cart && (
             <div className="flex flex-col sm:flex-row gap-4 items-stretch mt-2 border-t border-b py-6 border-zinc-800/10 dark:border-zinc-800">
               <div
                 className={`flex items-center justify-between border w-full sm:w-32 px-3 py-3 rounded-xs ${
@@ -351,6 +355,7 @@ export default function ProductDetail({ productId, isPremium }) {
                 {isOutOfStock ? "Out of Stock" : "Add to Cart"}
               </button>
             </div>
+            )}
 
             {/* External Marketplace Links from CPanel */}
             {Array.isArray(product.links) && product.links.length > 0 && (

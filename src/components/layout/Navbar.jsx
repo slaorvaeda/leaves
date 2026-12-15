@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useLayout } from "@/context/LayoutContext";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import { useAuth } from "@/context/AuthContext";
+import { FEATURES } from "@/config/features";
 import { useRouter } from "next/navigation";
 
 const NAV_LINKS = [
@@ -322,6 +323,7 @@ export default function Navbar() {
             </div>
 
             {/* Profile Dropdown Container */}
+            {FEATURES.profile && (
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
@@ -423,8 +425,10 @@ export default function Navbar() {
                 </>
               )}
             </div>
+            )}
 
             {/* Cart Icon with badge count */}
+            {FEATURES.cart && (
             <Link
               href={cartLink}
               className={`p-1.5 rounded-full transition-all duration-200 relative group ${
@@ -454,6 +458,7 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
+            )}
           </div>
         </div>
 
@@ -703,7 +708,9 @@ export default function Navbar() {
                 </div>
                 
                 {/* Mobile Drawer Footer Actions */}
+                {(FEATURES.profile || FEATURES.cart) && (
                 <div className="py-6 space-y-3">
+                  {FEATURES.profile && (
                   <Link
                     href="/account/profile"
                     onClick={() => setMobileMenuOpen(false)}
@@ -728,6 +735,8 @@ export default function Navbar() {
                     </svg>
                     My Account
                   </Link>
+                  )}
+                  {FEATURES.cart && (
                   <Link
                     href={cartLink}
                     onClick={() => setMobileMenuOpen(false)}
@@ -759,7 +768,9 @@ export default function Navbar() {
                       {cartCount} items
                     </span>
                   </Link>
+                  )}
                 </div>
+                )}
               </div>
             </div>
           </div>

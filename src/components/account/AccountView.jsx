@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { AccountPageSkeleton, AccountOrdersSkeleton } from "@/components/ui/Skeletons";
 import { useLayout } from "@/context/LayoutContext";
+import { FEATURES } from "@/config/features";
+import FeatureDisabled from "@/components/ui/FeatureDisabled";
 
 export default function AccountView({ defaultTab = "profile" }) {
   const { isPremium } = useLayout();
@@ -120,6 +122,16 @@ export default function AccountView({ defaultTab = "profile" }) {
       ? "bg-zinc-950 border-zinc-800 text-white focus:border-amber-400"
       : "bg-white border-zinc-300 text-zinc-900 focus:border-[#1e5f5a]"
   }`;
+
+  if (!FEATURES.profile) {
+    return (
+      <FeatureDisabled
+        title="Customer Accounts Coming Soon"
+        description="Profile login and order tracking are temporarily disabled while we prepare our storefront."
+        isPremium={isPremium}
+      />
+    );
+  }
 
   if (isLoading) {
     return <AccountPageSkeleton isPremium={isPremium} />;

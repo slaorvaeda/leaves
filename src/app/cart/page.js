@@ -8,6 +8,8 @@ import { useLayout } from "@/context/LayoutContext";
 import { useAuth } from "@/context/AuthContext";
 import api from "@/utils/api";
 import { STORE_ID } from "@/utils/catalog";
+import { FEATURES } from "@/config/features";
+import FeatureDisabled from "@/components/ui/FeatureDisabled";
 
 export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, clearCart, sessionToken } = useCartWishlist();
@@ -139,6 +141,16 @@ export default function CartPage() {
       setSubmittingOrder(false);
     }
   };
+
+  if (!FEATURES.cart) {
+    return (
+      <FeatureDisabled
+        title="Online Checkout Coming Soon"
+        description="Shopping bag and direct checkout are temporarily disabled while we prepare our storefront."
+        isPremium={isPremium}
+      />
+    );
+  }
 
   return (
     <div className={`min-h-screen py-16 sm:py-24 transition-colors duration-500 relative ${
