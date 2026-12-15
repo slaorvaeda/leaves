@@ -32,16 +32,19 @@ jobs:
           cd out && zip -r ../build.zip .
 
       - name: Setup SSH Configuration
+        env:
+          SSH_KEY: ${{ secrets.BIGROCK_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.BIGROCK_SSH_KEY }}" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -y -f ~/.ssh/id_ed25519 > /dev/null
           ssh-keyscan -H 66.116.229.214 >> ~/.ssh/known_hosts
 
       - name: Upload Build Package
         run: |
-          scp -i ~/.ssh/id_ed25519 build.zip a178473e@66.116.229.214:~/leavesherbal.com/build.zip
+          scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no build.zip a178473e@66.116.229.214:~/leavesherbal.com/build.zip
 
       - name: Extract Build on Server
         run: |
-          ssh -i ~/.ssh/id_ed25519 a178473e@66.116.229.214 "unzip -o ~/leavesherbal.com/build.zip -d ~/leavesherbal.com/ && rm -f ~/leavesherbal.com/build.zip"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no a178473e@66.116.229.214 "unzip -o ~/leavesherbal.com/build.zip -d ~/leavesherbal.com/ && rm -f ~/leavesherbal.com/build.zip"
