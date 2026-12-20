@@ -5,7 +5,6 @@ import Image from "next/image";
 const TABS = [
   { id: "about", label: "ABOUT" },
   { id: "ingredients", label: "INGREDIENTS" },
-  { id: "reviews", label: "REVIEWS" },
   { id: "directions", label: "DIRECTIONS FOR USE" },
 ];
 
@@ -50,7 +49,7 @@ function parseDirectionsSteps(directionsText) {
 }
 
 /**
- * Centered tabbed editorial section (`ABOUT`, `INGREDIENTS`, `REVIEWS`, `DIRECTIONS FOR USE`)
+ * Centered tabbed editorial section (`ABOUT`, `INGREDIENTS`, `DIRECTIONS FOR USE`)
  * with an annotated product callout diagram on the left and structured copy on the right.
  */
 export default function ProductSpotlightTabs({
@@ -63,7 +62,6 @@ export default function ProductSpotlightTabs({
   const callouts = getCallouts(product);
   const ingredientItems = extractIngredientsList(product?.ingredients);
   const directionSteps = parseDirectionsSteps(product?.directions);
-  const ratingValue = Number(product?.rating || 4.8);
   const dividerClass = isPremium ? "border-zinc-800" : "border-zinc-200";
   const labelTextClass = isPremium ? "text-zinc-200" : "text-zinc-900";
   const mutedTextClass = isPremium ? "text-zinc-400" : "text-zinc-600";
@@ -299,52 +297,6 @@ export default function ProductSpotlightTabs({
               <p className="text-[11px] leading-relaxed text-zinc-400">
                 100% skin-safe formulas sourced from certified botanical and cosmetic labs.
               </p>
-            </div>
-          )}
-
-          {activeTab === "reviews" && (
-            <div className="space-y-4">
-              <h2 className={`text-lg sm:text-xl font-bold uppercase tracking-wide ${labelTextClass}`}>
-                CUSTOMER REVIEWS
-              </h2>
-              <div className={`flex flex-wrap items-center gap-4 pb-4 border-b ${dividerClass}`}>
-                <span className={`text-3xl font-bold ${isPremium ? "text-amber-400" : "text-[#1e5f5a]"}`}>
-                  {ratingValue.toFixed(1)}
-                </span>
-                <div>
-                  <div className="flex items-center gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <svg
-                        key={i}
-                        className={`w-4 h-4 fill-current ${
-                          i < Math.floor(ratingValue)
-                            ? isPremium
-                              ? "text-amber-400"
-                              : "text-zinc-900"
-                            : isPremium
-                              ? "text-zinc-700"
-                              : "text-zinc-200"
-                        }`}
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className={`text-xs mt-1 ${mutedTextClass}`}>
-                    Based on {product.reviews || "120"} verified customer ratings
-                  </p>
-                </div>
-              </div>
-
-              <div className={`py-2 pb-4 border-b ${dividerClass} space-y-2`}>
-                <h3 className={`text-xs font-bold uppercase tracking-wider ${labelTextClass}`}>
-                  WHY CUSTOMERS LOVE IT:
-                </h3>
-                <p className={`text-xs sm:text-sm leading-relaxed ${mutedTextClass}`}>
-                  Praised across home users and salon professionals for consistent results, gentle botanical care, and comfortable everyday finish.
-                </p>
-              </div>
             </div>
           )}
 

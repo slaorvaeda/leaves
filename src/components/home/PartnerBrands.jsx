@@ -6,8 +6,8 @@ export default function PartnerBrands({ isPremium }) {
   const BRANDS = [
     { name: "Amazon", src: "/amazon.png", widthClass: "w-36 sm:w-40" },
     { name: "Flipkart", src: "/flipkart.png", widthClass: "w-36 sm:w-40" },
-    { name: "Blinkit", src: "/blinkit.png", widthClass: "w-36 sm:w-40" },
-    { name: "Nykaa", src: "/nykaa.svg", widthClass: "w-28 sm:w-32" },
+    { name: "Blinkit", src: "/blinkit.png", widthClass: "w-36 sm:w-40", hidden: true },
+    { name: "Nykaa", src: "/nykaa.svg", widthClass: "w-28 sm:w-32", hidden: true },
   ];
 
   return (
@@ -31,7 +31,7 @@ export default function PartnerBrands({ isPremium }) {
 
         {/* Brand Logos Row */}
         <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 lg:gap-16">
-          {BRANDS.map((brand) => (
+          {BRANDS.filter((brand) => !brand.hidden).map((brand) => (
             <div
               key={brand.name}
               className={`relative ${brand.widthClass} h-12 sm:h-14 transition-all duration-300 hover:scale-105 cursor-pointer`}

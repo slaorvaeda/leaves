@@ -14,7 +14,7 @@ function getConciseSubtitle(product) {
 
 /**
  * Elevated split hero card featuring product gallery with floating vertical thumbnails
- * on the left and rating, pricing, variant pills, and purchase controls on the right.
+ * on the left and pricing, variant pills, and purchase controls on the right.
  */
 export default function ProductHeroCard({
   product,
@@ -37,23 +37,22 @@ export default function ProductHeroCard({
   const numericPrice = Number(displayPrice ?? 0);
   const numericMrp = product?.mrp ? Number(product.mrp) : 0;
   const hasDiscount = numericMrp > numericPrice && numericPrice > 0;
-  const ratingValue = Number(product?.rating || 4.8);
   const subtitle = getConciseSubtitle(product);
   const fullDesc = (product?.desc || product?.description || "").trim();
 
   return (
     <section
-      className={`rounded-3xl overflow-hidden border transition-colors duration-500 ${
+      className={`w-full rounded-3xl overflow-hidden border transition-colors duration-500 ${
         isPremium
           ? "bg-zinc-900/80 border-zinc-800 shadow-2xl"
-          : "bg-white border-zinc-200/80 shadow-[0_18px_50px_-24px_rgba(24,24,27,0.16)]"
+          : " border-0"
       }`}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-16 items-stretch md:gap-4">
         {/* Left: Product Image Stage with Floating Vertical Thumbnails */}
         <div
-          className={`lg:col-span-6 relative min-h-[340px] sm:min-h-[440px] lg:min-h-[520px] flex items-center justify-center p-6 sm:p-10 ${
-            isPremium ? "bg-zinc-950/70" : "bg-[#f4f4f4]"
+          className={`lg:col-span-6 relative min-h-[340px] sm:min-h-[440px] shadow-[0_18px_50px_-24px_rgba(24,24,27,0.16)] lg:min-h-[520px] flex items-center justify-center p-6 sm:p-10 rounded-3xl ${
+            isPremium ? "bg-zinc-950/70" : "bg-[#ffffff]"
           }`}
         >
           {/* Floating Top-Left Thumbnail Strip */}
@@ -130,75 +129,48 @@ export default function ProductHeroCard({
               alt={product.name}
               fill
               priority
-              className="object-contain"
+              className="object-contain bg-white"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
         </div>
 
         {/* Right: Editorial Details & Purchase Panel */}
-        <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center gap-5">
-          {/* Rating + Reviews + Category Eyebrow */}
-          <div className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-0.5" aria-label={`Rated ${ratingValue} out of 5`}>
-                {[...Array(5)].map((_, i) => (
-                  <svg
-                    key={i}
-                    className={`w-3.5 h-3.5 fill-current ${
-                      i < Math.floor(ratingValue)
-                        ? isPremium
-                          ? "text-amber-400"
-                          : "text-zinc-900"
-                        : isPremium
-                          ? "text-zinc-700"
-                          : "text-zinc-200"
-                    }`}
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <span className={`text-xs font-medium ${isPremium ? "text-zinc-300" : "text-zinc-600"}`}>
-                {product.reviews || "120"} reviews
-              </span>
-              <span
-                className={`ml-auto text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                  isOutOfStock
-                    ? "bg-red-500/10 text-red-500"
-                    : isPremium
-                      ? "bg-amber-400/15 text-amber-400"
-                      : "bg-[#1e5f5a]/10 text-[#1e5f5a]"
-                }`}
-              >
-                {isOutOfStock ? "Out of Stock" : `${availableStock} in stock`}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span
-                className={`text-[11px] font-bold uppercase tracking-[0.14em] ${
-                  isPremium ? "text-amber-400" : "text-[#1e5f5a]"
-                }`}
-              >
-                {product.tag || product.category}
-              </span>
-              {Array.isArray(product.marks) &&
-                product.marks.map((mark) => (
-                  <span
-                    key={mark.id || mark.name}
-                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
-                    style={{
-                      backgroundColor: `${mark.color || "#1e5f5a"}15`,
-                      borderColor: `${mark.color || "#1e5f5a"}40`,
-                      color: mark.color || "#1e5f5a",
-                    }}
-                  >
-                    {mark.name}
-                  </span>
-                ))}
-            </div>
+        <div className="lg:col-span-10 p-6 sm:p-10 lg:p-12 flex flex-col gap-5 bg-black/10 rounded-3xl">
+          {/* Category Eyebrow, Marks & Stock */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-[0.14em] ${
+                isPremium ? "text-amber-400" : "text-[#1e5f5a]"
+              }`}
+            >
+              {product.tag || product.category}
+            </span>
+            {Array.isArray(product.marks) &&
+              product.marks.map((mark) => (
+                <span
+                  key={mark.id || mark.name}
+                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
+                  style={{
+                    backgroundColor: `${mark.color || "#1e5f5a"}15`,
+                    borderColor: `${mark.color || "#1e5f5a"}40`,
+                    color: mark.color || "#1e5f5a",
+                  }}
+                >
+                  {mark.name}
+                </span>
+              ))}
+            <span
+              className={`ml-auto text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                isOutOfStock
+                  ? "bg-red-500/10 text-red-500"
+                  : isPremium
+                    ? "bg-amber-400/15 text-amber-400"
+                    : "bg-[#1e5f5a]/10 text-[#1e5f5a]"
+              }`}
+            >
+              {isOutOfStock ? "Out of Stock" : `${availableStock} in stock`}
+            </span>
           </div>
 
           {/* Product Heading & Subtitle */}

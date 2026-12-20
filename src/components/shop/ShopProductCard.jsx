@@ -45,7 +45,7 @@ export default function ShopProductCard({ product, isPremium }) {
         className={`relative w-full aspect-[4/4] rounded-3xl overflow-hidden flex items-center justify-center shrink-0 transition-colors duration-300 border-1 border-zinc-300 border-dashed mt-5 ${
           isPremium
             ? "bg-zinc-900/60 border border-zinc-800"
-            : "bg-[#f4f4f4]"
+            : "bg-[#ffffff]"
         }`}
       >
         <Link href={productLink} className="absolute inset-0 z-0 flex items-center justify-center">

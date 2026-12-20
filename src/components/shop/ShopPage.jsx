@@ -197,7 +197,7 @@ function ShopContent({ isPremium }) {
       </div>
 
       {/* Main Content Area (Full Width Grid) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-0 py-10 sm:py-10">
         {/* Top Controls Row */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
           {/* Category Pills */}

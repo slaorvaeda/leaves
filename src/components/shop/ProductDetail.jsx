@@ -63,7 +63,7 @@ export default function ProductDetail({ productId, isPremium = false }) {
           } else {
             setSelectedOptions({});
           }
-          setRelatedProducts(pickRelatedProducts(all, prod, 3));
+          setRelatedProducts(pickRelatedProducts(all, prod, 4));
         } else {
           setRelatedProducts([]);
         }
@@ -153,7 +153,7 @@ export default function ProductDetail({ productId, isPremium = false }) {
         isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-10 lg:px-14">
+      <div className="w-full px-6 sm:px-12 lg:px-16">
         <ProductBreadcrumb
           category={product.category}
           productName={product.name}
