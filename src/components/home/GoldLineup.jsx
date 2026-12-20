@@ -13,12 +13,15 @@ export default function GoldLineup() {
 
   useEffect(() => {
     let active = true;
-    fetchStoreProducts()
-      .then((all) => {
-        if (!active) return;
-        const premiumList = all.filter(isPremiumProduct);
-        setProducts((premiumList.length > 0 ? premiumList : all).slice(0, 10));
-      })
+    const applyProducts = (all) => {
+      if (!active || !Array.isArray(all)) return;
+      const premiumList = all.filter(isPremiumProduct);
+      setProducts((premiumList.length > 0 ? premiumList : all).slice(0, 10));
+      setLoading(false);
+    };
+
+    fetchStoreProducts({ onUpdate: applyProducts })
+      .then(applyProducts)
       .finally(() => {
         if (active) setLoading(false);
       });

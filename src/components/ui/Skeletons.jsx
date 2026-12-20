@@ -56,50 +56,54 @@ export function CarouselSectionSkeleton({ isPremium = false, cards = 5 }) {
 export function ProductDetailSkeleton({ isPremium = false }) {
   const pulseBg = isPremium ? "bg-zinc-900" : "bg-zinc-200/70";
   const subtleBg = isPremium ? "bg-zinc-900/70" : "bg-zinc-200/50";
+  const cardBg = isPremium ? "bg-zinc-900/50 border-zinc-800" : "bg-white border-zinc-200/80";
 
   return (
     <div
-      className={`min-h-screen py-12 sm:py-16 transition-colors duration-500 ${
+      className={`min-h-screen py-6 sm:py-10 transition-colors duration-500 ${
         isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 animate-pulse">
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 lg:px-14 animate-pulse">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 mb-10">
+        <div className="flex items-center gap-2 mb-6 sm:mb-8">
           <div className={`h-3 w-10 rounded ${subtleBg}`} />
-          <div className={`h-3 w-16 rounded ${subtleBg}`} />
+          <div className={`h-3 w-14 rounded ${subtleBg}`} />
           <div className={`h-3 w-36 rounded ${pulseBg}`} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-          {/* Left thumbnails + main image */}
-          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 items-start">
-            <div className="flex sm:flex-col gap-2.5 w-full sm:w-16 md:w-20 flex-shrink-0">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className={`w-16 h-16 md:w-20 md:h-20 rounded-xs ${pulseBg}`} />
-              ))}
-            </div>
-            <div className={`flex-1 w-full aspect-square rounded-sm ${pulseBg}`} />
-          </div>
-
-          {/* Right details */}
-          <div className="flex flex-col gap-6">
-            <div className="space-y-3">
-              <div className={`h-5 w-24 rounded-xs ${subtleBg}`} />
-              <div className={`h-9 w-3/4 rounded ${pulseBg}`} />
-              <div className={`h-4 w-40 rounded ${subtleBg}`} />
-              <div className={`h-8 w-28 rounded ${pulseBg}`} />
-            </div>
+        {/* Hero Split Card */}
+        <div className={`rounded-3xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12 ${cardBg}`}>
+          <div className={`lg:col-span-6 min-h-[360px] sm:min-h-[480px] ${pulseBg}`} />
+          <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center gap-5">
+            <div className={`h-3.5 w-36 rounded ${subtleBg}`} />
+            <div className={`h-9 w-3/4 rounded ${pulseBg}`} />
+            <div className={`h-4 w-1/2 rounded ${subtleBg}`} />
+            <div className={`h-8 w-28 rounded ${pulseBg}`} />
             <div className="space-y-2">
-              <div className={`h-4 w-full rounded ${subtleBg}`} />
-              <div className={`h-4 w-5/6 rounded ${subtleBg}`} />
-              <div className={`h-4 w-2/3 rounded ${subtleBg}`} />
+              <div className={`h-3.5 w-full rounded ${subtleBg}`} />
+              <div className={`h-3.5 w-5/6 rounded ${subtleBg}`} />
             </div>
             <div className="flex gap-3 pt-2">
-              <div className={`h-12 w-32 rounded-xs ${pulseBg}`} />
-              <div className={`h-12 flex-1 rounded-xs ${pulseBg}`} />
+              <div className={`h-11 w-28 rounded-full ${pulseBg}`} />
+              <div className={`h-11 flex-1 rounded-full ${pulseBg}`} />
             </div>
-            <div className={`h-32 w-full rounded-xs mt-4 ${subtleBg}`} />
+          </div>
+        </div>
+
+        {/* Centered Tabs + 2-Column Spotlight */}
+        <div className="mt-16 flex justify-center gap-8">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={`h-4 w-24 rounded ${subtleBg}`} />
+          ))}
+        </div>
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className={`lg:col-span-5 h-[280px] rounded-2xl ${subtleBg}`} />
+          <div className="lg:col-span-7 space-y-4">
+            <div className={`h-5 w-28 rounded ${pulseBg}`} />
+            <div className={`h-4 w-full rounded ${subtleBg}`} />
+            <div className={`h-4 w-5/6 rounded ${subtleBg}`} />
+            <div className={`h-4 w-2/3 rounded ${subtleBg}`} />
           </div>
         </div>
       </div>

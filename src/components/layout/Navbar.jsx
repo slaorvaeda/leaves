@@ -29,17 +29,16 @@ const NAV_LINKS = [
       { name: "Body Washes", href: "/shop?category=body-washes" },
       { name: "Body Lotions", href: "/shop?category=lotions" },
       { name: "Scrubs & Exfoliators", href: "/shop?category=scrubs" },
-      { name: "Hand & Foot Care", href: "/shop?category=hand-foot" },
+      { name: "Hand, Foot & Nail Kits", href: "/shop?category=hand-foot" },
     ],
   },
   {
-    name: "MANICURE & PEDICURE",
-    href: "#",
+    name: "HAIR CARE",
+    href: "/shop?category=Hair%20Care",
     dropdown: [
-      { name: "Nail Care & Polish", href: "/shop?category=nail-care" },
-      { name: "Manicure Kits", href: "/shop?category=manicure" },
-      { name: "Pedicure Foot Creams", href: "/shop?category=pedicure" },
-      { name: "Professional Tools", href: "/shop?category=tools" },
+      { name: "Hair Colour Developers", href: "/shop?category=Hair%20Care" },
+      { name: "Hair Masks", href: "/shop?category=Hair%20Care" },
+      { name: "Hair Shampoos", href: "/shop?category=Hair%20Care" },
     ],
   },
 ];

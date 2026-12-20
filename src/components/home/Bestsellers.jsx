@@ -12,15 +12,18 @@ export default function Bestsellers({ isPremium }) {
 
   useEffect(() => {
     let active = true;
-    fetchStoreProducts()
-      .then((all) => {
-        if (!active) return;
-        const regular = all.filter((p) => !isPremiumProduct(p));
-        const best = regular.filter((p) =>
-          ["best seller", "popular"].includes((p.tag || "").toLowerCase())
-        );
-        setProducts((best.length > 0 ? best : regular.length > 0 ? regular : all).slice(0, 8));
-      })
+    const applyProducts = (all) => {
+      if (!active || !Array.isArray(all)) return;
+      const regular = all.filter((p) => !isPremiumProduct(p));
+      const best = regular.filter((p) =>
+        ["best seller", "popular"].includes((p.tag || "").toLowerCase())
+      );
+      setProducts((best.length > 0 ? best : regular.length > 0 ? regular : all).slice(0, 8));
+      setLoading(false);
+    };
+
+    fetchStoreProducts({ onUpdate: applyProducts })
+      .then(applyProducts)
       .finally(() => {
         if (active) setLoading(false);
       });

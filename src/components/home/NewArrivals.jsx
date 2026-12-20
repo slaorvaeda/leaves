@@ -12,14 +12,17 @@ export default function NewArrivals({ isPremium }) {
 
   useEffect(() => {
     let active = true;
-    fetchStoreProducts()
-      .then((all) => {
-        if (!active) return;
-        const sorted = [...all].sort((a, b) => Number(b.id) - Number(a.id));
-        const taggedNew = sorted.filter((p) => (p.tag || "").toLowerCase() === "new");
-        const combined = [...taggedNew, ...sorted.filter((p) => (p.tag || "").toLowerCase() !== "new")];
-        setProducts(combined.slice(0, 8));
-      })
+    const applyProducts = (all) => {
+      if (!active || !Array.isArray(all)) return;
+      const sorted = [...all].sort((a, b) => Number(b.id) - Number(a.id));
+      const taggedNew = sorted.filter((p) => (p.tag || "").toLowerCase() === "new");
+      const combined = [...taggedNew, ...sorted.filter((p) => (p.tag || "").toLowerCase() !== "new")];
+      setProducts(combined.slice(0, 8));
+      setLoading(false);
+    };
+
+    fetchStoreProducts({ onUpdate: applyProducts })
+      .then(applyProducts)
       .finally(() => {
         if (active) setLoading(false);
       });

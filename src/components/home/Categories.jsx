@@ -3,15 +3,60 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { fetchStoreCategories, fetchStoreProducts } from "@/utils/catalog";
+import { fetchStoreProducts } from "@/utils/catalog";
 
 const DEFAULT_CATEGORIES = [
   { name: "Skin Care", src: "/cat_skin.png", badge: "Botanicals", delay: "0" },
   { name: "Body Care", src: "/cat_body.png", badge: "Hydration", delay: "100" },
-  { name: "Manicure & Pedicure", src: "/cat_nail.png", badge: "Nail Care", delay: "200" },
-  { name: "Hair Care", src: "/cat_hair.png", badge: "Nourish", delay: "300" },
+  { name: "Hair Care", src: "/cat_hair.png", badge: "Nourish", delay: "200" },
+  { name: "Face Care", src: "/cat_skin.png", badge: "Radiance", delay: "300" },
   { name: "Essential Oils", src: "/cat_oils.png", badge: "Aroma", delay: "400" },
 ];
+
+function buildCategories(products) {
+  const countByCat = {};
+  const imageByCat = {};
+  products.forEach((p) => {
+    const name = (p.category || "").trim();
+    const key = name.toLowerCase();
+    if (!key) return;
+    countByCat[key] = (countByCat[key] || 0) + 1;
+    if (!imageByCat[key] && p.image) {
+      imageByCat[key] = p.image;
+    }
+  });
+
+  const mergedMap = new Map();
+  DEFAULT_CATEGORIES.forEach((def, idx) => {
+    const key = def.name.toLowerCase();
+    const cnt = countByCat[key];
+    mergedMap.set(key, {
+      name: def.name,
+      src: def.src,
+      badge: def.badge,
+      delay: String(idx * 100),
+      count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
+      href: `/shop?category=${encodeURIComponent(def.name)}`,
+    });
+  });
+
+  products.forEach((p) => {
+    const name = (p.category || "").trim();
+    const key = name.toLowerCase();
+    if (!key || mergedMap.has(key)) return;
+    const cnt = countByCat[key];
+    mergedMap.set(key, {
+      name,
+      src: imageByCat[key] || "/cat_skin.png",
+      badge: "Collection",
+      delay: String(mergedMap.size * 100),
+      count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
+      href: `/shop?category=${encodeURIComponent(name)}`,
+    });
+  });
+
+  return Array.from(mergedMap.values());
+}
 
 export default function Categories({ isPremium }) {
   const [categories, setCategories] = useState(
@@ -23,52 +68,17 @@ export default function Categories({ isPremium }) {
   );
 
   useEffect(() => {
-    Promise.all([fetchStoreCategories(), fetchStoreProducts()]).then(([dbCats, products]) => {
-      const countByCat = {};
-      products.forEach((p) => {
-        const key = (p.category || "").trim().toLowerCase();
-        if (key) countByCat[key] = (countByCat[key] || 0) + 1;
-      });
+    let active = true;
+    const applyProducts = (products) => {
+      if (!active || !Array.isArray(products)) return;
+      setCategories(buildCategories(products));
+    };
 
-      const mergedMap = new Map();
-      DEFAULT_CATEGORIES.forEach((def, idx) => {
-        const key = def.name.toLowerCase();
-        const cnt = countByCat[key];
-        mergedMap.set(key, {
-          name: def.name,
-          src: def.src,
-          badge: def.badge,
-          delay: String(idx * 100),
-          count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
-          href: `/shop?category=${encodeURIComponent(def.name)}`,
-        });
-      });
+    fetchStoreProducts({ onUpdate: applyProducts }).then(applyProducts);
 
-      if (Array.isArray(dbCats)) {
-        dbCats.forEach((c) => {
-          const name = (c.name || "").trim();
-          if (!name) return;
-          const key = name.toLowerCase();
-          const cnt = countByCat[key];
-          if (mergedMap.has(key)) {
-            const existing = mergedMap.get(key);
-            if (c.imageUrl) existing.src = c.imageUrl;
-            if (cnt) existing.count = `${cnt} Product${cnt > 1 ? "s" : ""}`;
-          } else {
-            mergedMap.set(key, {
-              name,
-              src: c.imageUrl || "/cat_skin.png",
-              badge: "Collection",
-              delay: String(mergedMap.size * 100),
-              count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
-              href: `/shop?category=${encodeURIComponent(name)}`,
-            });
-          }
-        });
-      }
-
-      setCategories(Array.from(mergedMap.values()));
-    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

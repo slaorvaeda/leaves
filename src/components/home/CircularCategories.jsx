@@ -3,13 +3,54 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { fetchStoreCategories, fetchStoreProducts } from "@/utils/catalog";
+import { fetchStoreProducts } from "@/utils/catalog";
 
 const DEFAULT_CIRCULAR = [
   { name: "Skin Care", image: "/cat_skin.png" },
+  { name: "Hair Care", image: "/cat_hair.png" },
   { name: "Body Care", image: "/cat_body.png" },
-  { name: "Manicure & Pedicure", image: "/cat_nail.png" },
 ];
+
+function buildCategoriesFromProducts(products, shopBase) {
+  const countByCat = {};
+  const imageByCat = {};
+  products.forEach((p) => {
+    const name = (p.category || "").trim();
+    const key = name.toLowerCase();
+    if (!key) return;
+    countByCat[key] = (countByCat[key] || 0) + 1;
+    if (!imageByCat[key] && p.image) {
+      imageByCat[key] = p.image;
+    }
+  });
+
+  const merged = new Map();
+  DEFAULT_CIRCULAR.forEach((def) => {
+    const key = def.name.toLowerCase();
+    const cnt = countByCat[key];
+    merged.set(key, {
+      name: def.name,
+      image: def.image,
+      count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
+      href: `${shopBase}?category=${encodeURIComponent(def.name)}`,
+    });
+  });
+
+  products.forEach((p) => {
+    const name = (p.category || "").trim();
+    const key = name.toLowerCase();
+    if (!key || merged.has(key)) return;
+    const cnt = countByCat[key];
+    merged.set(key, {
+      name,
+      image: imageByCat[key] || "/cat_skin.png",
+      count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
+      href: `${shopBase}?category=${encodeURIComponent(name)}`,
+    });
+  });
+
+  return Array.from(merged.values());
+}
 
 export default function CircularCategories({ isPremium = true }) {
   const shopBase = isPremium ? "/premium/shop" : "/shop";
@@ -22,48 +63,17 @@ export default function CircularCategories({ isPremium = true }) {
   );
 
   useEffect(() => {
-    Promise.all([fetchStoreCategories(), fetchStoreProducts()]).then(([dbCats, products]) => {
-      const countByCat = {};
-      products.forEach((p) => {
-        const key = (p.category || "").trim().toLowerCase();
-        if (key) countByCat[key] = (countByCat[key] || 0) + 1;
-      });
+    let active = true;
+    const applyProducts = (products) => {
+      if (!active || !Array.isArray(products)) return;
+      setCategories(buildCategoriesFromProducts(products, shopBase));
+    };
 
-      const merged = new Map();
-      DEFAULT_CIRCULAR.forEach((def) => {
-        const key = def.name.toLowerCase();
-        const cnt = countByCat[key];
-        merged.set(key, {
-          name: def.name,
-          image: def.image,
-          count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
-          href: `${shopBase}?category=${encodeURIComponent(def.name)}`,
-        });
-      });
+    fetchStoreProducts({ onUpdate: applyProducts }).then(applyProducts);
 
-      if (Array.isArray(dbCats)) {
-        dbCats.forEach((c) => {
-          const name = (c.name || "").trim();
-          if (!name) return;
-          const key = name.toLowerCase();
-          const cnt = countByCat[key];
-          if (merged.has(key)) {
-            const ex = merged.get(key);
-            if (c.imageUrl) ex.image = c.imageUrl;
-            if (cnt) ex.count = `${cnt} Product${cnt > 1 ? "s" : ""}`;
-          } else {
-            merged.set(key, {
-              name,
-              image: c.imageUrl || "/cat_skin.png",
-              count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
-              href: `${shopBase}?category=${encodeURIComponent(name)}`,
-            });
-          }
-        });
-      }
-
-      setCategories(Array.from(merged.values()));
-    });
+    return () => {
+      active = false;
+    };
   }, [shopBase]);
 
   const waveColor = isPremium ? "text-amber-400" : "text-[#1e5f5a]/35";

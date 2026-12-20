@@ -12,13 +12,16 @@ export default function FrequentlyBought({ isPremium }) {
 
   useEffect(() => {
     let active = true;
-    fetchStoreProducts()
-      .then((all) => {
-        if (!active) return;
-        const pool = isPremium ? all : all.filter((p) => !isPremiumProduct(p));
-        const list = (pool.length > 0 ? pool : all).slice(0, 8);
-        setProducts(list);
-      })
+    const applyProducts = (all) => {
+      if (!active || !Array.isArray(all)) return;
+      const pool = isPremium ? all : all.filter((p) => !isPremiumProduct(p));
+      const list = (pool.length > 0 ? pool : all).slice(0, 8);
+      setProducts(list);
+      setLoading(false);
+    };
+
+    fetchStoreProducts({ onUpdate: applyProducts })
+      .then(applyProducts)
       .finally(() => {
         if (active) setLoading(false);
       });

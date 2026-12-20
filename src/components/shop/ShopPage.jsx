@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import ShopProductCard from "@/components/shop/ShopProductCard";
-import { fetchStoreProducts, fetchStoreCategories } from "@/utils/catalog";
+import { fetchStoreProducts } from "@/utils/catalog";
 
 const SLUG_TO_CATEGORY = {
   cleansers: "Skin Care",
@@ -16,11 +16,11 @@ const SLUG_TO_CATEGORY = {
   lotions: "Body Care",
   scrubs: "Body Care",
   "hand-foot": "Body Care",
-  "nail-care": "Manicure & Pedicure",
-  manicure: "Manicure & Pedicure",
-  pedicure: "Manicure & Pedicure",
-  tools: "Manicure & Pedicure",
-  combos: "Manicure & Pedicure",
+  "nail-care": "Body Care",
+  manicure: "Body Care",
+  pedicure: "Body Care",
+  tools: "Body Care",
+  combos: "Body Care",
 };
 
 const PAGE_SIZE = 12;
@@ -53,7 +53,6 @@ function ShopContent({ isPremium }) {
   const searchParam = searchParams.get("search") || "";
 
   const [products, setProducts] = useState([]);
-  const [dbCategories, setDbCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [prevCategoryParam, setPrevCategoryParam] = useState(categoryParam);
@@ -80,12 +79,14 @@ function ShopContent({ isPremium }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchStoreProducts(), fetchStoreCategories()])
-      .then(([prodList, catList]) => {
-        if (!active) return;
-        setProducts(prodList);
-        setDbCategories(catList);
-      })
+    const applyProducts = (prodList) => {
+      if (!active || !Array.isArray(prodList)) return;
+      setProducts(prodList);
+      setLoading(false);
+    };
+
+    fetchStoreProducts({ onUpdate: applyProducts })
+      .then(applyProducts)
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -95,15 +96,12 @@ function ShopContent({ isPremium }) {
   }, []);
 
   const categoriesList = useMemo(() => {
-    const set = new Set(["all", "Skin Care", "Body Care", "Manicure & Pedicure"]);
-    dbCategories.forEach((c) => {
-      if (c?.name?.trim()) set.add(c.name.trim());
-    });
+    const set = new Set(["all", "Skin Care", "Hair Care", "Face Care", "Body Care"]);
     products.forEach((p) => {
       if (p?.category?.trim()) set.add(p.category.trim());
     });
     return Array.from(set);
-  }, [dbCategories, products]);
+  }, [products]);
 
   const handleCategoryChange = (cat) => {
     setSelectedCategory(cat);

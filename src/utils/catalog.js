@@ -4,8 +4,38 @@ import { PRODUCTS as FALLBACK_PRODUCTS } from "@/data/products";
 export const STORE_ID = "leaves-store-uuid-1111-2222";
 
 const CACHE_TTL_MS = 60 * 1000;
+const STORAGE_KEY = "leaves_products_cache_v1";
+const STORAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 let productsCache = { data: null, ts: 0, promise: null };
-let categoriesCache = { data: null, ts: 0, promise: null };
+const productListeners = new Set();
+
+function readStoredProducts() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.data) || parsed.data.length === 0) {
+      return null;
+    }
+    if (Date.now() - Number(parsed.ts || 0) > STORAGE_MAX_AGE_MS) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredProducts(data) {
+  if (typeof window === "undefined" || !Array.isArray(data) || data.length === 0) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
 
 export function normalizeProduct(raw) {
   if (!raw) return null;
@@ -73,14 +103,8 @@ export function normalizeProduct(raw) {
   };
 }
 
-export async function fetchStoreProducts({ force = false } = {}) {
-  const now = Date.now();
-  if (!force && productsCache.data && now - productsCache.ts < CACHE_TTL_MS) {
-    return productsCache.data;
-  }
-  if (!force && productsCache.promise) {
-    return productsCache.promise;
-  }
+function refreshProductsInBackground() {
+  if (productsCache.promise) return productsCache.promise;
 
   productsCache.promise = api
     .get("/products", { params: { storeId: STORE_ID } })
@@ -90,6 +114,15 @@ export async function fetchStoreProducts({ force = false } = {}) {
           .map(normalizeProduct)
           .filter((p) => p && p.isActive);
         productsCache = { data: normalized, ts: Date.now(), promise: null };
+        writeStoredProducts(normalized);
+
+        productListeners.forEach((cb) => {
+          try {
+            cb(normalized);
+          } catch {}
+        });
+        productListeners.clear();
+
         return normalized;
       }
       throw new Error("Unexpected products response");
@@ -97,11 +130,44 @@ export async function fetchStoreProducts({ force = false } = {}) {
     .catch((err) => {
       console.error("Failed to fetch Leaves products from CPanel API:", err);
       productsCache.promise = null;
+      productListeners.clear();
       if (productsCache.data) return productsCache.data;
+      const stored = readStoredProducts();
+      if (stored?.data) return stored.data;
       return FALLBACK_PRODUCTS.map(normalizeProduct);
     });
 
   return productsCache.promise;
+}
+
+export async function fetchStoreProducts({ force = false, onUpdate } = {}) {
+  const now = Date.now();
+  if (!force && productsCache.data && now - productsCache.ts < CACHE_TTL_MS) {
+    return productsCache.data;
+  }
+
+  if (!force) {
+    const stored = readStoredProducts();
+    if (stored?.data) {
+      productsCache = {
+        data: stored.data,
+        ts: stored.ts || now,
+        promise: productsCache.promise,
+      };
+      if (typeof onUpdate === "function") {
+        productListeners.add(onUpdate);
+      }
+      if (now - Number(stored.ts || 0) >= CACHE_TTL_MS) {
+        refreshProductsInBackground();
+      }
+      return stored.data;
+    }
+  }
+
+  if (typeof onUpdate === "function") {
+    productListeners.add(onUpdate);
+  }
+  return refreshProductsInBackground();
 }
 
 export async function fetchProductDetails(id) {
@@ -118,33 +184,6 @@ export async function fetchProductDetails(id) {
   // Fallback: look inside store catalog list
   const list = await fetchStoreProducts();
   return list.find((p) => String(p.id) === String(id)) || null;
-}
-
-export async function fetchStoreCategories({ force = false } = {}) {
-  const now = Date.now();
-  if (!force && categoriesCache.data && now - categoriesCache.ts < CACHE_TTL_MS) {
-    return categoriesCache.data;
-  }
-  if (!force && categoriesCache.promise) {
-    return categoriesCache.promise;
-  }
-
-  categoriesCache.promise = api
-    .get("/categories", { params: { storeId: STORE_ID } })
-    .then((res) => {
-      if (res?.success && Array.isArray(res.data)) {
-        categoriesCache = { data: res.data, ts: Date.now(), promise: null };
-        return res.data;
-      }
-      return [];
-    })
-    .catch((err) => {
-      console.error("Failed to fetch Leaves categories:", err);
-      categoriesCache.promise = null;
-      return categoriesCache.data || [];
-    });
-
-  return categoriesCache.promise;
 }
 
 export function isPremiumProduct(product) {
