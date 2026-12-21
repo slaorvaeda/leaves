@@ -1,4 +1,4 @@
-import { DM_Sans, Caveat } from "next/font/google";
+import { Plus_Jakarta_Sans, Cormorant_Garamond, Caveat } from "next/font/google";
 import "./globals.css";
 import "aos/dist/aos.css";
 import Navbar from "@/components/layout/Navbar";
@@ -9,9 +9,16 @@ import { LayoutProvider } from "@/context/LayoutContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartWishlistProvider } from "@/context/CartWishlistContext";
 
-const dmSans = DM_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  weight: ["400", "500"],
   style: ["normal", "italic"],
-  variable: "--font-dm-sans",
+  variable: "--font-cormorant",
   subsets: ["latin"],
 });
 
@@ -29,9 +36,9 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${caveat.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${cormorantGaramond.variable} ${caveat.variable} h-full antialiased`}
     >
-      <body className={`${dmSans.className} min-h-full flex flex-col bg-[#FDFBF7] text-zinc-900 font-sans antialiased`}>
+      <body className={`${plusJakartaSans.className} min-h-full flex flex-col bg-[#FDFBF7] text-zinc-900 font-sans antialiased`}>
         <LayoutProvider>
           <AuthProvider>
             <CartWishlistProvider>

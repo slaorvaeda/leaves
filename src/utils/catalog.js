@@ -4,7 +4,7 @@ import { PRODUCTS as FALLBACK_PRODUCTS } from "@/data/products";
 export const STORE_ID = "leaves-store-uuid-1111-2222";
 
 const CACHE_TTL_MS = 60 * 1000;
-const STORAGE_KEY = "leaves_products_cache_v1";
+const STORAGE_KEY = "leaves_products_cache_v2";
 const STORAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 let productsCache = { data: null, ts: 0, promise: null };
@@ -98,6 +98,9 @@ export function normalizeProduct(raw) {
     variants: Array.isArray(raw.variants) ? raw.variants : [],
     directions: meta.showDirections !== false ? meta.directions || "" : "",
     ingredients: meta.showIngredients !== false ? meta.ingredients || "" : "",
+    steps: Array.isArray(meta.steps) ? meta.steps : [],
+    claims: Array.isArray(meta.claims) ? meta.claims : [],
+    specs: Array.isArray(meta.specs) ? meta.specs : [],
     metadata: meta,
     isActive: raw.isActive !== 0 && raw.isActive !== false && meta.isActive !== false,
   };

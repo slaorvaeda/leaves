@@ -329,6 +329,25 @@ const BADGE_ITEMS = [
   { id: "love", Component: MadeByLoveBadge },
 ];
 
+export function BrandBadgesGrid({ isPremium = false }) {
+  return (
+    <div
+      className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 sm:gap-8 items-center justify-items-center ${
+        isPremium ? "text-amber-400" : "text-[#575349]"
+      }`}
+    >
+      {BADGE_ITEMS.map(({ id, Component }) => (
+        <div
+          key={id}
+          className="w-full flex items-center justify-center transition-transform duration-300 hover:-translate-y-1 hover:opacity-85 select-none"
+        >
+          <Component />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function BrandBadges({ isPremium }) {
   return (
     <section
@@ -339,16 +358,7 @@ export default function BrandBadges({ isPremium }) {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14" data-aos="fade-up">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 sm:gap-8 items-center justify-items-center">
-          {BADGE_ITEMS.map(({ id, Component }) => (
-            <div
-              key={id}
-              className="w-full flex items-center justify-center transition-transform duration-300 hover:-translate-y-1 hover:opacity-85 select-none"
-            >
-              <Component />
-            </div>
-          ))}
-        </div>
+        <BrandBadgesGrid isPremium={isPremium} />
       </div>
     </section>
   );

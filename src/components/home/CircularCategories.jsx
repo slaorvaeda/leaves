@@ -80,7 +80,7 @@ export default function CircularCategories({ isPremium = true }) {
 
   return (
     <section
-      className={`py-24 border-b w-full relative overflow-hidden transition-colors duration-500 ${
+      className={`py-10 sm:py-12 border-b w-full relative overflow-hidden transition-colors duration-500 ${
         isPremium
           ? "bg-zinc-950 border-amber-500/10"
           : "bg-[#FDFBF7] border-zinc-200/70"
@@ -129,25 +129,25 @@ export default function CircularCategories({ isPremium = true }) {
 
       <div className="w-full px-6 sm:px-12 text-center relative z-10" data-aos="fade-up">
         <span
-          className={`text-[10px] sm:text-xs font-bold uppercase tracking-widest block mb-3 animate-pulse ${
+          className={`text-[10px] sm:text-xs font-bold uppercase tracking-widest block mb-1.5 animate-pulse ${
             isPremium ? "text-amber-400" : "text-[#1e5f5a]"
           }`}
         >
           DISCOVER CARE
         </span>
         <h2
-          className={`text-3xl sm:text-4xl font-semibold tracking-tight mb-16 ${
+          className={`text-2xl sm:text-3xl font-semibold tracking-tight mb-8 sm:mb-10 ${
             isPremium ? "text-white" : "text-zinc-900"
           }`}
         >
           Shop by Category
         </h2>
 
-        <div className="flex flex-wrap items-center justify-center gap-12 sm:gap-20" data-aos="fade-up" data-aos-delay="150">
+        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12 lg:gap-14" data-aos="fade-up" data-aos-delay="150">
           {categories.map((cat) => (
             <Link key={cat.name} href={cat.href} className="group flex flex-col items-center justify-center">
               <div
-                className={`relative w-36 h-36 sm:w-48 sm:h-48 rounded-full overflow-hidden border shadow-2xl transition-all duration-500 cursor-pointer flex items-center justify-center ${
+                className={`relative w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden border shadow-lg transition-all duration-500 cursor-pointer flex items-center justify-center ${
                   isPremium
                     ? "border-zinc-800 group-hover:border-amber-400/80 bg-zinc-900 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.15)]"
                     : "border-zinc-200 group-hover:border-[#1e5f5a]/80 bg-white group-hover:shadow-[0_0_25px_rgba(30,95,90,0.15)]"
@@ -171,9 +171,9 @@ export default function CircularCategories({ isPremium = true }) {
                 </div>
               </div>
 
-              <div className="text-center mt-6 flex flex-col gap-1 select-none">
+              <div className="text-center mt-3 sm:mt-4 flex flex-col gap-0.5 select-none">
                 <h3
-                  className={`font-medium text-base sm:text-lg transition-colors tracking-tight ${
+                  className={`font-medium text-sm sm:text-base transition-colors tracking-tight ${
                     isPremium
                       ? "text-zinc-100 group-hover:text-amber-400"
                       : "text-zinc-900 group-hover:text-[#1e5f5a]"

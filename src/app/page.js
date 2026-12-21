@@ -5,12 +5,11 @@ import HeroSlider from "@/components/home/HeroSlider";
 import CircularCategories from "@/components/home/CircularCategories";
 import PartnerBrands from "@/components/home/PartnerBrands";
 import Bestsellers from "@/components/home/Bestsellers";
+import AboutStorySplit from "@/components/home/AboutStorySplit";
+import IngredientsShowcase from "@/components/home/IngredientsShowcase";
+import ScatteredReviews from "@/components/home/ScatteredReviews";
+import LeavesFaq from "@/components/home/LeavesFaq";
 import { CarouselSectionSkeleton } from "@/components/ui/Skeletons";
-
-const BrandBadges = dynamic(() => import("@/components/home/BrandBadges"), {
-  ssr: false,
-  loading: () => <div className="h-32 w-full bg-[#EFEFD8]/60 animate-pulse" />,
-});
 
 const NewArrivals = dynamic(() => import("@/components/home/NewArrivals"), {
   ssr: false,
@@ -36,10 +35,13 @@ export default function Home() {
       <CircularCategories isPremium={isPremium} />
       <PartnerBrands isPremium={isPremium} />
       <Bestsellers isPremium={isPremium} />
-      <BrandBadges isPremium={isPremium} />
+      <AboutStorySplit isPremium={isPremium} />
       <NewArrivals isPremium={isPremium} />
+      <IngredientsShowcase isPremium={isPremium} />
       <FrequentlyBought isPremium={isPremium} />
       <CustomerVideos isPremium={isPremium} />
+      <ScatteredReviews isPremium={isPremium} />
+      <LeavesFaq isPremium={isPremium} />
     </div>
   );
 }

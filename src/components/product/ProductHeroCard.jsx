@@ -13,6 +13,269 @@ function getConciseSubtitle(product) {
 }
 
 /**
+ * Decorative multi-thread botanical embroidery overlay for the hero details card.
+ */
+function PanelEmbroidery({ isPremium }) {
+  const leafThread = isPremium ? "#fbbf24" : "#1e5f5a";
+  const blossomThread = isPremium ? "#fde68a" : "#c26a2d";
+  const goldThread = isPremium ? "#f59e0b" : "#b88a36";
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute inset-0 overflow-hidden rounded-3xl ${
+        isPremium ? "opacity-35" : "opacity-65"
+      }`}
+    >
+      {/* Double Stitched Frame */}
+      <div
+        className={`absolute inset-2.5 rounded-[22px] border ${
+          isPremium ? "border-amber-400/25" : "border-[#1e5f5a]/15"
+        }`}
+      />
+      <div
+        className={`absolute inset-3.5 rounded-[18px] border border-dashed ${
+          isPremium ? "border-amber-300/30" : "border-[#c26a2d]/25"
+        }`}
+      />
+
+      {/* Top-Left Corner Stitched Blossom & Sprig */}
+      <svg viewBox="0 0 150 140" fill="none" className="absolute top-2.5 left-2.5 w-24 h-24 sm:w-28 sm:h-28">
+        <path
+          d="M16 112 C22 66, 52 34, 114 18"
+          stroke={leafThread}
+          strokeOpacity="0.45"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M20 116 C28 72, 56 40, 116 24"
+          stroke={goldThread}
+          strokeOpacity="0.35"
+          strokeWidth="1"
+          strokeDasharray="3 4"
+          strokeLinecap="round"
+        />
+        {/* Satin-stitched leaves */}
+        <path
+          d="M44 58 C30 46, 32 26, 48 24 C56 36, 54 48, 44 58 Z"
+          fill={leafThread}
+          fillOpacity="0.1"
+          stroke={leafThread}
+          strokeOpacity="0.45"
+          strokeWidth="1.2"
+        />
+        <path d="M44 56 L46 28 M39 44 L45 40 M42 36 L47 33" stroke={leafThread} strokeOpacity="0.35" strokeWidth="0.9" strokeLinecap="round" />
+
+        <path
+          d="M72 34 C66 20, 78 8, 92 14 C92 26, 82 32, 72 34 Z"
+          fill={leafThread}
+          fillOpacity="0.1"
+          stroke={leafThread}
+          strokeOpacity="0.45"
+          strokeWidth="1.2"
+        />
+        <path d="M74 32 L88 17" stroke={leafThread} strokeOpacity="0.35" strokeWidth="0.9" strokeLinecap="round" />
+
+        {/* Lazy-daisy corner flower */}
+        <g transform="translate(26 78)">
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <path
+              key={deg}
+              d="M0 -4 C3 -13, -3 -13, 0 -4 Z"
+              transform={`rotate(${deg})`}
+              fill={blossomThread}
+              fillOpacity="0.16"
+              stroke={blossomThread}
+              strokeOpacity="0.5"
+              strokeWidth="1.1"
+            />
+          ))}
+          <circle cx="0" cy="0" r="2.6" fill={goldThread} fillOpacity="0.7" />
+        </g>
+
+        {/* Cross-stitch & French knots */}
+        <circle cx="104" cy="28" r="1.8" fill={blossomThread} fillOpacity="0.55" />
+        <circle cx="58" cy="48" r="1.6" fill={goldThread} fillOpacity="0.6" />
+        <path d="M108 12 L114 18 M114 12 L108 18" stroke={goldThread} strokeOpacity="0.45" strokeWidth="1" strokeLinecap="round" />
+      </svg>
+
+      {/* Bottom-Right Multi-Thread Botanical Bouquet */}
+      <svg viewBox="0 0 300 260" fill="none" className="absolute -bottom-1 -right-1 w-56 h-48 sm:w-72 sm:h-60">
+        {/* Main sweeping stems + running stitch thread */}
+        <path
+          d="M286 244 C224 214, 174 166, 114 58"
+          stroke={leafThread}
+          strokeOpacity="0.45"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M278 238 C218 208, 170 162, 118 66"
+          stroke={goldThread}
+          strokeOpacity="0.4"
+          strokeWidth="1.1"
+          strokeDasharray="3 4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M210 194 C156 204, 102 190, 52 148"
+          stroke={leafThread}
+          strokeOpacity="0.4"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+        <path
+          d="M240 218 C252 162, 248 112, 224 62"
+          stroke={leafThread}
+          strokeOpacity="0.35"
+          strokeWidth="1.2"
+          strokeDasharray="4 3"
+          strokeLinecap="round"
+        />
+
+        {/* Satin-stitched veined leaves */}
+        <g>
+          <path
+            d="M142 108 C114 96, 104 66, 124 52 C142 66, 150 90, 142 108 Z"
+            fill={leafThread}
+            fillOpacity="0.12"
+            stroke={leafThread}
+            strokeOpacity="0.48"
+            strokeWidth="1.3"
+          />
+          <path
+            d="M140 104 L125 58 M129 90 L134 82 M124 78 L131 71 M123 68 L128 63"
+            stroke={leafThread}
+            strokeOpacity="0.35"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+
+          <path
+            d="M174 146 C194 120, 224 114, 238 134 C222 152, 194 156, 174 146 Z"
+            fill={leafThread}
+            fillOpacity="0.12"
+            stroke={leafThread}
+            strokeOpacity="0.48"
+            strokeWidth="1.3"
+          />
+          <path
+            d="M178 144 L230 134 M194 139 L204 129 M208 136 L217 128"
+            stroke={leafThread}
+            strokeOpacity="0.35"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+
+          <path
+            d="M158 136 C128 134, 110 112, 120 92 C142 98, 156 116, 158 136 Z"
+            fill={leafThread}
+            fillOpacity="0.1"
+            stroke={leafThread}
+            strokeOpacity="0.42"
+            strokeWidth="1.25"
+          />
+          <path d="M154 132 L125 97" stroke={leafThread} strokeOpacity="0.32" strokeWidth="1" strokeLinecap="round" />
+
+          <path
+            d="M214 194 C236 172, 264 174, 274 194 C254 210, 230 208, 214 194 Z"
+            fill={leafThread}
+            fillOpacity="0.12"
+            stroke={leafThread}
+            strokeOpacity="0.45"
+            strokeWidth="1.25"
+          />
+          <path d="M218 193 L266 192" stroke={leafThread} strokeOpacity="0.35" strokeWidth="1" strokeLinecap="round" />
+
+          <path
+            d="M134 192 C116 174, 118 150, 138 146 C148 160, 146 178, 134 192 Z"
+            fill={leafThread}
+            fillOpacity="0.1"
+            stroke={leafThread}
+            strokeOpacity="0.4"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M90 172 C70 178, 52 166, 56 146 C72 146, 86 158, 90 172 Z"
+            fill={leafThread}
+            fillOpacity="0.1"
+            stroke={leafThread}
+            strokeOpacity="0.4"
+            strokeWidth="1.2"
+          />
+        </g>
+
+        {/* Hero 6-Petal Stitched Blossom with French-Knot Cluster */}
+        <g transform="translate(196 176)">
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path
+                d="M0 -6 C8 -22, -8 -22, 0 -6 Z"
+                fill={blossomThread}
+                fillOpacity="0.16"
+                stroke={blossomThread}
+                strokeOpacity="0.55"
+                strokeWidth="1.2"
+              />
+              <path d="M0 -9 L0 -16" stroke={blossomThread} strokeOpacity="0.45" strokeWidth="0.9" strokeLinecap="round" />
+            </g>
+          ))}
+          <circle cx="0" cy="0" r="4.5" fill={goldThread} fillOpacity="0.35" stroke={goldThread} strokeOpacity="0.65" strokeWidth="1" />
+          <circle cx="-2" cy="-1.5" r="1.3" fill={blossomThread} fillOpacity="0.7" />
+          <circle cx="2" cy="-1" r="1.3" fill={blossomThread} fillOpacity="0.7" />
+          <circle cx="0" cy="2" r="1.3" fill={blossomThread} fillOpacity="0.7" />
+        </g>
+
+        {/* Secondary Wildflower Blossom */}
+        <g transform="translate(110 50)">
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <path
+              key={deg}
+              d="M0 -4 C5 -15, -5 -15, 0 -4 Z"
+              transform={`rotate(${deg})`}
+              fill={blossomThread}
+              fillOpacity="0.18"
+              stroke={blossomThread}
+              strokeOpacity="0.55"
+              strokeWidth="1.1"
+            />
+          ))}
+          <circle cx="0" cy="0" r="2.8" fill={goldThread} fillOpacity="0.75" />
+        </g>
+
+        {/* Third Delicate Bud Blossom */}
+        <g transform="translate(226 62)">
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <path
+              key={deg}
+              d="M0 -3 C4 -12, -4 -12, 0 -3 Z"
+              transform={`rotate(${deg})`}
+              fill={goldThread}
+              fillOpacity="0.16"
+              stroke={goldThread}
+              strokeOpacity="0.5"
+              strokeWidth="1"
+            />
+          ))}
+          <circle cx="0" cy="0" r="2.2" fill={blossomThread} fillOpacity="0.7" />
+        </g>
+
+        {/* Scattered French-Knot Berries & Seed Stitches */}
+        <circle cx="88" cy="112" r="2.2" fill={blossomThread} fillOpacity="0.55" />
+        <circle cx="78" cy="122" r="1.8" fill={goldThread} fillOpacity="0.6" />
+        <circle cx="242" cy="108" r="2.2" fill={blossomThread} fillOpacity="0.55" />
+        <circle cx="250" cy="118" r="1.7" fill={goldThread} fillOpacity="0.6" />
+        <circle cx="164" cy="224" r="2.2" fill={blossomThread} fillOpacity="0.5" />
+        <circle cx="176" cy="228" r="1.6" fill={leafThread} fillOpacity="0.5" />
+        <path d="M96 196 L102 202 M102 196 L96 202" stroke={goldThread} strokeOpacity="0.45" strokeWidth="1" strokeLinecap="round" />
+        <path d="M258 148 L264 154 M264 148 L258 154" stroke={blossomThread} strokeOpacity="0.45" strokeWidth="1" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+/**
  * Elevated split hero card featuring product gallery with floating vertical thumbnails
  * on the left and pricing, variant pills, and purchase controls on the right.
  */
@@ -136,7 +399,10 @@ export default function ProductHeroCard({
         </div>
 
         {/* Right: Editorial Details & Purchase Panel */}
-        <div className="lg:col-span-10 p-6 sm:p-10 lg:p-12 flex flex-col gap-5 bg-black/10 rounded-3xl">
+        <div className="lg:col-span-10 relative overflow-hidden p-6 sm:p-10 lg:p-12 bg-black/10 rounded-3xl">
+          <PanelEmbroidery isPremium={isPremium} />
+
+          <div className="relative z-10 flex flex-col gap-5">
           {/* Category Eyebrow, Marks & Stock */}
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -160,17 +426,7 @@ export default function ProductHeroCard({
                   {mark.name}
                 </span>
               ))}
-            <span
-              className={`ml-auto text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                isOutOfStock
-                  ? "bg-red-500/10 text-red-500"
-                  : isPremium
-                    ? "bg-amber-400/15 text-amber-400"
-                    : "bg-[#1e5f5a]/10 text-[#1e5f5a]"
-              }`}
-            >
-              {isOutOfStock ? "Out of Stock" : `${availableStock} in stock`}
-            </span>
+            
           </div>
 
           {/* Product Heading & Subtitle */}
@@ -311,10 +567,10 @@ export default function ProductHeroCard({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-full transition-all ${
+                    className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-full shadow-xs transition-all ${
                       isPremium
                         ? "bg-amber-400 text-zinc-950 hover:bg-amber-500"
-                        : "bg-[#1e5f5a] text-white hover:bg-[#164a46]"
+                        : "bg-zinc-900 text-white hover:bg-orange-600"
                     }`}
                   >
                     <span>Buy on {link.platformName || link.platform?.name || "Store"}</span>
@@ -324,6 +580,7 @@ export default function ProductHeroCard({
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </section>
