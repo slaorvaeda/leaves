@@ -5,6 +5,197 @@ import Link from "next/link";
 import Image from "next/image";
 import { useLayout } from "@/context/LayoutContext";
 
+/**
+ * Decorative multi-thread botanical embroidery overlay for the dark footer.
+ */
+function FooterEmbroidery({ isPremium }) {
+  const leafThread = isPremium ? "#fbbf24" : "#3b9f93";
+  const blossomThread = isPremium ? "#fde68a" : "#ea580c";
+  const goldThread = isPremium ? "#f59e0b" : "#E6BE8A";
+
+  const renderCornerBouquet = (mirrored = false) => (
+    <svg
+      viewBox="0 0 320 280"
+      fill="none"
+      className={`absolute bottom-0 ${
+        mirrored ? "right-0 -scale-x-100" : "left-0"
+      } w-56 h-48 sm:w-72 sm:h-64 opacity-60`}
+    >
+      {/* Sweeping stems + running stitch shadow */}
+      <path
+        d="M12 268 C58 214, 112 162, 186 72"
+        stroke={goldThread}
+        strokeOpacity="0.45"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M20 264 C66 210, 118 158, 188 78"
+        stroke={leafThread}
+        strokeOpacity="0.35"
+        strokeWidth="1"
+        strokeDasharray="3 4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M72 214 C128 220, 184 204, 244 162"
+        stroke={goldThread}
+        strokeOpacity="0.38"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+      <path
+        d="M42 238 C32 178, 44 128, 72 82"
+        stroke={leafThread}
+        strokeOpacity="0.35"
+        strokeWidth="1.1"
+        strokeDasharray="4 3"
+        strokeLinecap="round"
+      />
+
+      {/* Satin-stitched veined leaves */}
+      <path
+        d="M148 118 C176 104, 192 74, 174 56 C154 70, 142 96, 148 118 Z"
+        fill={leafThread}
+        fillOpacity="0.14"
+        stroke={leafThread}
+        strokeOpacity="0.5"
+        strokeWidth="1.25"
+      />
+      <path
+        d="M150 114 L172 62 M156 98 L166 90 M162 84 L170 77"
+        stroke={goldThread}
+        strokeOpacity="0.38"
+        strokeWidth="0.95"
+        strokeLinecap="round"
+      />
+
+      <path
+        d="M112 164 C88 140, 56 138, 44 158 C62 174, 92 176, 112 164 Z"
+        fill={leafThread}
+        fillOpacity="0.14"
+        stroke={leafThread}
+        strokeOpacity="0.48"
+        strokeWidth="1.2"
+      />
+      <path d="M108 162 L52 156" stroke={goldThread} strokeOpacity="0.35" strokeWidth="0.9" strokeLinecap="round" />
+
+      <path
+        d="M132 152 C164 148, 186 124, 176 104 C152 110, 136 130, 132 152 Z"
+        fill={goldThread}
+        fillOpacity="0.12"
+        stroke={goldThread}
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+      />
+      <path d="M136 148 L170 110" stroke={goldThread} strokeOpacity="0.32" strokeWidth="0.9" strokeLinecap="round" />
+
+      <path
+        d="M168 206 C188 186, 188 160, 166 154 C154 170, 156 190, 168 206 Z"
+        fill={leafThread}
+        fillOpacity="0.12"
+        stroke={leafThread}
+        strokeOpacity="0.42"
+        strokeWidth="1.15"
+      />
+      <path
+        d="M214 184 C236 188, 256 174, 252 154 C234 156, 218 170, 214 184 Z"
+        fill={goldThread}
+        fillOpacity="0.12"
+        stroke={goldThread}
+        strokeOpacity="0.42"
+        strokeWidth="1.15"
+      />
+
+      {/* Primary 6-Petal Blossom with French-Knot Cluster */}
+      <g transform="translate(96 196)">
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <g key={deg} transform={`rotate(${deg})`}>
+            <path
+              d="M0 -6 C8 -22, -8 -22, 0 -6 Z"
+              fill={blossomThread}
+              fillOpacity="0.2"
+              stroke={blossomThread}
+              strokeOpacity="0.6"
+              strokeWidth="1.15"
+            />
+            <path d="M0 -9 L0 -16" stroke={goldThread} strokeOpacity="0.5" strokeWidth="0.9" strokeLinecap="round" />
+          </g>
+        ))}
+        <circle cx="0" cy="0" r="4.5" fill={goldThread} fillOpacity="0.35" stroke={goldThread} strokeOpacity="0.7" strokeWidth="1" />
+        <circle cx="-1.8" cy="-1.2" r="1.2" fill={blossomThread} fillOpacity="0.8" />
+        <circle cx="2" cy="-1" r="1.2" fill={blossomThread} fillOpacity="0.8" />
+        <circle cx="0" cy="2" r="1.2" fill={blossomThread} fillOpacity="0.8" />
+      </g>
+
+      {/* Upper Tip Wildflower */}
+      <g transform="translate(190 66)">
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <path
+            key={deg}
+            d="M0 -4 C5 -14, -5 -14, 0 -4 Z"
+            transform={`rotate(${deg})`}
+            fill={blossomThread}
+            fillOpacity="0.2"
+            stroke={blossomThread}
+            strokeOpacity="0.55"
+            strokeWidth="1.05"
+          />
+        ))}
+        <circle cx="0" cy="0" r="2.6" fill={goldThread} fillOpacity="0.8" />
+      </g>
+
+      {/* Side Bud Blossom */}
+      <g transform="translate(72 80)">
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <path
+            key={deg}
+            d="M0 -3 C4 -11, -4 -11, 0 -3 Z"
+            transform={`rotate(${deg})`}
+            fill={goldThread}
+            fillOpacity="0.18"
+            stroke={goldThread}
+            strokeOpacity="0.55"
+            strokeWidth="1"
+          />
+        ))}
+        <circle cx="0" cy="0" r="2" fill={blossomThread} fillOpacity="0.8" />
+      </g>
+
+      {/* French-Knot Berries & Cross-Stitches */}
+      <circle cx="212" cy="116" r="2.1" fill={blossomThread} fillOpacity="0.6" />
+      <circle cx="222" cy="126" r="1.7" fill={goldThread} fillOpacity="0.65" />
+      <circle cx="144" cy="236" r="2.1" fill={blossomThread} fillOpacity="0.55" />
+      <circle cx="156" cy="242" r="1.6" fill={leafThread} fillOpacity="0.55" />
+      <path d="M52 114 L58 120 M58 114 L52 120" stroke={goldThread} strokeOpacity="0.5" strokeWidth="1" strokeLinecap="round" />
+      <path d="M254 198 L260 204 M260 198 L254 204" stroke={blossomThread} strokeOpacity="0.45" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  );
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute inset-0 overflow-hidden z-0 ${
+        isPremium ? "opacity-40" : "opacity-55"
+      }`}
+    >
+      {/* Top & bottom stitched dashed hem lines */}
+      <div
+        className={`absolute inset-x-4 sm:inset-x-8 top-2 border-t border-dashed ${
+          isPremium ? "border-amber-400/20" : "border-[#E6BE8A]/20"
+        }`}
+      />
+      <div
+        className={`absolute inset-x-4 sm:inset-x-8 bottom-2 border-b border-dashed ${
+          isPremium ? "border-amber-400/20" : "border-[#E6BE8A]/20"
+        }`}
+      />
+      {renderCornerBouquet(false)}
+      {renderCornerBouquet(true)}
+    </div>
+  );
+}
+
 export default function Footer() {
   const { isPremium } = useLayout();
   const [email, setEmail] = useState("");
@@ -20,9 +211,12 @@ export default function Footer() {
   };
 
   return (
-    <footer className={`bg-zinc-950 text-zinc-400 border-t transition-colors duration-500 ${
+    <footer className={`relative overflow-hidden bg-zinc-950 text-zinc-400 border-t transition-colors duration-500 ${
       isPremium ? "border-amber-500/25" : "border-zinc-900"
     }`}>
+      <FooterEmbroidery isPremium={isPremium} />
+
+      <div className="relative z-10">
       
       {/* Top Newsletter / Value Bar */}
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-b transition-colors duration-500 ${
@@ -221,7 +415,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom copyright / policy bar */}
-      <div className={`border-t py-6 bg-zinc-950 transition-colors duration-500 ${
+      <div className={`border-t py-6 bg-zinc-950/60 transition-colors duration-500 ${
         isPremium ? "border-zinc-900/80" : "border-zinc-900"
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-zinc-500">
@@ -240,6 +434,7 @@ export default function Footer() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
 
     </footer>

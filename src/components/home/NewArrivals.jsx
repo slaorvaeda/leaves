@@ -42,13 +42,13 @@ export default function NewArrivals({ isPremium }) {
 
   return (
     <section
-      className={`py-12 transition-colors duration-500 relative overflow-hidden ${
+      className={`py-6 transition-colors duration-500 relative overflow-hidden ${
         isPremium ? "bg-zinc-950 text-white" : "bg-[#FDFBF7] text-zinc-900"
       }`}
     >
       <div className="w-full px-6 sm:px-12 lg:px-16">
         <div
-          className={`border-b pb-6 mb-12 ${
+          className={`border-b pb-6 ${
             isPremium ? "border-zinc-800" : "border-zinc-200"
           }`}
           data-aos="fade-up"

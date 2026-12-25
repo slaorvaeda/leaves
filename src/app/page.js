@@ -8,7 +8,6 @@ import Bestsellers from "@/components/home/Bestsellers";
 import AboutStorySplit from "@/components/home/AboutStorySplit";
 import IngredientsShowcase from "@/components/home/IngredientsShowcase";
 import ScatteredReviews from "@/components/home/ScatteredReviews";
-import LeavesFaq from "@/components/home/LeavesFaq";
 import { CarouselSectionSkeleton } from "@/components/ui/Skeletons";
 
 const NewArrivals = dynamic(() => import("@/components/home/NewArrivals"), {
@@ -41,7 +40,6 @@ export default function Home() {
       <FrequentlyBought isPremium={isPremium} />
       <CustomerVideos isPremium={isPremium} />
       <ScatteredReviews isPremium={isPremium} />
-      <LeavesFaq isPremium={isPremium} />
     </div>
   );
 }

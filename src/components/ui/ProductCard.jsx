@@ -22,11 +22,11 @@ export default function ProductCard({ product, isPremium }) {
   const starsBgColor = isPremium ? "text-zinc-700" : "text-zinc-200";
 
   return (
-    <div className="h-full flex flex-col gap-2.5 group/card">
+    <div className="h-full flex flex-col gap-2.5 group/card border border-[#e6e6e6] rounded-2xl p-2 bg-[#f4f4f4]">
       <div className="relative w-full aspect-square overflow-hidden flex items-center justify-center shrink-0">
         <Link
           href={productLink}
-          className={`absolute inset-0 z-0 flex items-center justify-center transition-colors duration-500 ${isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#f4f4f4]"
+          className={`absolute inset-0 z-0 flex items-center justify-center transition-colors duration-500 p-4 ${isPremium ? "bg-zinc-900/60 border border-zinc-800" : "bg-[#ffffff]"
             }`}
         >
           <div className="relative w-full h-full">
@@ -140,9 +140,6 @@ export default function ProductCard({ product, isPremium }) {
           </div>
           <span className={`text-xs font-semibold ${isPremium ? "text-zinc-300" : "text-zinc-700"}`}>
             {product.rating || 4.8}
-          </span>
-          <span className="text-xs text-zinc-400">
-            ({product.reviews || "120"} Reviews)
           </span>
         </div>
       </div>

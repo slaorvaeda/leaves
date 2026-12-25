@@ -63,6 +63,138 @@ const PLACEHOLDERS = [
   "Search Colorier Leaves...",
 ];
 
+/**
+ * Decorative symmetrical botanical embroidery along the navbar edges and bottom hem.
+ */
+function NavbarEmbroidery({ isPremium }) {
+  const leafThread = isPremium ? "#fbbf24" : "#1e5f5a";
+  const blossomThread = isPremium ? "#fde68a" : "#c26a2d";
+  const goldThread = isPremium ? "#f59e0b" : "#b88a36";
+
+  const renderEdgeVine = (mirrored = false) => (
+    <svg
+      viewBox="0 0 260 110"
+      fill="none"
+      className={`hidden md:block absolute top-0 ${
+        mirrored ? "right-0 -scale-x-100" : "left-0"
+      } h-full w-48 lg:w-64 opacity-70`}
+    >
+      {/* Sweeping botanical stem + running stitch shadow */}
+      <path
+        d="M8 94 C44 82, 74 58, 128 38 C162 25, 198 24, 242 32"
+        stroke={leafThread}
+        strokeOpacity="0.4"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 98 C48 86, 78 62, 132 42 C164 30, 198 29, 238 36"
+        stroke={goldThread}
+        strokeOpacity="0.35"
+        strokeWidth="1"
+        strokeDasharray="3 4"
+        strokeLinecap="round"
+      />
+
+      {/* Satin-stitched veined leaves */}
+      <path
+        d="M42 74 C26 62, 26 42, 42 36 C54 46, 54 62, 42 74 Z"
+        fill={leafThread}
+        fillOpacity="0.12"
+        stroke={leafThread}
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+      />
+      <path d="M42 70 L42 40 M36 58 L42 53 M37 49 L42 45" stroke={leafThread} strokeOpacity="0.32" strokeWidth="0.9" strokeLinecap="round" />
+
+      <path
+        d="M68 62 C78 44, 98 38, 110 50 C98 62, 82 68, 68 62 Z"
+        fill={leafThread}
+        fillOpacity="0.12"
+        stroke={leafThread}
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+      />
+      <path d="M72 60 L104 49" stroke={leafThread} strokeOpacity="0.32" strokeWidth="0.9" strokeLinecap="round" />
+
+      <path
+        d="M124 38 C114 22, 122 6, 138 8 C144 20, 136 32, 124 38 Z"
+        fill={leafThread}
+        fillOpacity="0.11"
+        stroke={leafThread}
+        strokeOpacity="0.42"
+        strokeWidth="1.15"
+      />
+      <path d="M126 35 L136 12" stroke={leafThread} strokeOpacity="0.3" strokeWidth="0.9" strokeLinecap="round" />
+
+      <path
+        d="M168 27 C178 12, 196 10, 206 20 C194 30, 180 32, 168 27 Z"
+        fill={leafThread}
+        fillOpacity="0.11"
+        stroke={leafThread}
+        strokeOpacity="0.4"
+        strokeWidth="1.1"
+      />
+
+      {/* Lazy-daisy floral blossom */}
+      <g transform="translate(88 28)">
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <path
+            key={deg}
+            d="M0 -4 C4 -13, -4 -13, 0 -4 Z"
+            transform={`rotate(${deg})`}
+            fill={blossomThread}
+            fillOpacity="0.18"
+            stroke={blossomThread}
+            strokeOpacity="0.52"
+            strokeWidth="1"
+          />
+        ))}
+        <circle cx="0" cy="0" r="2.6" fill={goldThread} fillOpacity="0.75" />
+      </g>
+
+      {/* Secondary bud blossom & French knots */}
+      <g transform="translate(216 32)">
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <path
+            key={deg}
+            d="M0 -3 C3 -10, -3 -10, 0 -3 Z"
+            transform={`rotate(${deg})`}
+            fill={goldThread}
+            fillOpacity="0.18"
+            stroke={goldThread}
+            strokeOpacity="0.5"
+            strokeWidth="0.9"
+          />
+        ))}
+        <circle cx="0" cy="0" r="2" fill={blossomThread} fillOpacity="0.75" />
+      </g>
+
+      <circle cx="24" cy="84" r="2" fill={blossomThread} fillOpacity="0.55" />
+      <circle cx="152" cy="46" r="1.8" fill={goldThread} fillOpacity="0.6" />
+      <circle cx="244" cy="24" r="1.7" fill={blossomThread} fillOpacity="0.5" />
+    </svg>
+  );
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute inset-0 overflow-hidden z-0 ${
+        isPremium ? "opacity-40" : "opacity-80"
+      }`}
+    >
+      {/* Delicate bottom stitched hem line */}
+      <div
+        className={`absolute inset-x-4 sm:inset-x-8 bottom-1 border-b border-dashed ${
+          isPremium ? "border-amber-400/25" : "border-[#c26a2d]/25"
+        }`}
+      />
+      {renderEdgeVine(false)}
+      {renderEdgeVine(true)}
+    </div>
+  );
+}
+
 export default function Navbar() {
   const { isPremium } = useLayout();
   const { cart, wishlist } = useCartWishlist();
@@ -189,7 +321,8 @@ export default function Navbar() {
               : "bg-[#FDFBF7] pt-3 pb-2 border-b border-zinc-100"
         }`}
       >
-      <div className="w-full px-4 sm:px-8 lg:px-12">
+      <NavbarEmbroidery isPremium={isPremium} />
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12">
         {/* Top Row: Spacer/Mobile Menu (left) | Centered Logo (center) | Action Icons (right) */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 min-h-14">
           {/* Left cell: Mobile Hamburger on < lg, spacer on desktop */}
