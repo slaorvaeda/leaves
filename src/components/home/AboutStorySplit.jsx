@@ -10,6 +10,7 @@ import { BrandBadgesGrid } from "@/components/home/BrandBadges";
 export default function AboutStorySplit({ isPremium = false }) {
   return (
     <section
+      id="about"
       className={`w-full py-10 sm:py-6 border-y transition-colors duration-500 ${
         isPremium
           ? "bg-zinc-950 border-zinc-800/80 text-white"

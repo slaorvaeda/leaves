@@ -274,7 +274,7 @@ export default function Footer() {
             <div className="relative w-28 h-10 transition-all">
               <Image
                 src={isPremium ? "/professtional.png" : "/logo.png"}
-                alt="Colorier Leaves Logo"
+                alt="Leaves — Professional Salon & At-Home Skin Care and Hair Care"
                 fill
                 className="object-contain"
                 sizes="112px"
@@ -285,128 +285,129 @@ export default function Footer() {
                 }}
               />
             </div>
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              Colorier Leaves delivers high-end, premium skincare and salon-quality manicures & pedicures, trusted by beauticians and skincare enthusiasts worldwide.
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Leaves — Professional Salon &amp; At-Home Skin Care and Hair Care. Affordable parlor-grade facial kits, bleach creams, keratin hair masks, developers &amp; single-use pouches (₹170–₹649).
             </p>
             {/* Social Icons */}
             <div className="flex items-center gap-3 mt-2">
-              <a href="#" className={`p-2 bg-zinc-900 rounded-full transition-colors text-zinc-500 ${
+              <a href="https://www.leavesherbal.com/" className={`p-2 bg-zinc-900 rounded-full transition-colors text-zinc-500 ${
                 isPremium ? "hover:bg-amber-500/10 hover:text-amber-400" : "hover:bg-[#1e5f5a]/30 hover:text-white"
-              }`} aria-label="Facebook">
+              }`} aria-label="Leaves Herbal Website">
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
               </a>
-              <a href="#" className={`p-2 bg-zinc-900 rounded-full transition-colors text-zinc-500 ${
+              <a href="https://www.leavesherbal.com/shop/" className={`p-2 bg-zinc-900 rounded-full transition-colors text-zinc-500 ${
                 isPremium ? "hover:bg-amber-500/10 hover:text-amber-400" : "hover:bg-[#1e5f5a]/30 hover:text-white"
-              }`} aria-label="Instagram">
+              }`} aria-label="Leaves Herbal Instagram">
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
               </a>
-              <a href="#" className={`p-2 bg-zinc-900 rounded-full transition-colors text-zinc-500 ${
+              <a href="https://www.leavesherbal.com/shop/?category=Skin%20Care" className={`p-2 bg-zinc-900 rounded-full transition-colors text-zinc-500 ${
                 isPremium ? "hover:bg-amber-500/10 hover:text-amber-400" : "hover:bg-[#1e5f5a]/30 hover:text-white"
-              }`} aria-label="Twitter">
+              }`} aria-label="Leaves Herbal Shop">
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
               </a>
             </div>
           </div>
 
-          {/* Column 2: Skincare categories */}
+          {/* Column 2: Facial Kits & Bleach Creams */}
           <div>
             <h4 className="text-white text-xs font-bold tracking-wider uppercase mb-5">
-              Skincare
+              Facial Kits &amp; Bleach
             </h4>
             <ul className="space-y-3 text-xs">
               <li>
-                <Link href="/shop?category=cleansers" className="hover:text-white transition-colors">
-                  Cleansers & Washes
+                <Link href="/shop?category=Skin%20Care" className="hover:text-white transition-colors">
+                  All Skin Care Formulas
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=toners" className="hover:text-white transition-colors">
-                  Toners & Face Mists
+                <Link href="/shop?search=Facial" className="hover:text-white transition-colors">
+                  Gold, Diamond &amp; Salon Facial Kits
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=serums" className="hover:text-white transition-colors">
-                  Face Serums & Treatment Oils
+                <Link href="/shop?search=Bleach" className="hover:text-white transition-colors">
+                  De-Tan, Fruit &amp; Oxy Bleach Creams
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=moisturizers" className="hover:text-white transition-colors">
-                  Moisturizers & Creams
+                <Link href="/shop?search=Korean" className="hover:text-white transition-colors">
+                  Korean Rice Water &amp; Shine Pro
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=sunscreen" className="hover:text-white transition-colors">
-                  Daily SPF Protection
+                <Link href="/shop?search=Vitamin%20C" className="hover:text-white transition-colors">
+                  Vitamin C &amp; Hydra Masks (25g Pouches)
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Manicure & Pedicure */}
+          {/* Column 3: Professional Hair & Body Care */}
           <div>
             <h4 className="text-white text-xs font-bold tracking-wider uppercase mb-5">
-              Nail & Salon Care
+              Hair Care &amp; Parlor Packs
             </h4>
             <ul className="space-y-3 text-xs">
               <li>
-                <Link href="/shop?category=nail-care" className="hover:text-white transition-colors">
-                  Nail Lacquers & Top Coats
+                <Link href="/shop?category=Hair%20Care" className="hover:text-white transition-colors">
+                  All Professional Hair Care
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=manicure" className="hover:text-white transition-colors">
-                  Manicure Grooming Kits
+                <Link href="/shop?search=Keratin" className="hover:text-white transition-colors">
+                  Keratin &amp; Argan Oil Hair Masks
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=pedicure" className="hover:text-white transition-colors">
-                  Pedicure Soaking Salts
+                <Link href="/shop?search=Developer" className="hover:text-white transition-colors">
+                  Cream Hair Developers (Vol 10–40)
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=tools" className="hover:text-white transition-colors">
-                  Professional Metal Files & Clippers
+                <Link href="/shop?search=Shampoo" className="hover:text-white transition-colors">
+                  Salon Back-Bar Shampoos (500ml–1L)
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=combos" className="hover:text-white transition-colors">
-                  Gift & Salon Starter Packs
+                <Link href="/shop?category=Body%20Care" className="hover:text-white transition-colors">
+                  Body Scrubs &amp; Mani-Pedi Kits
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Contact/Help info */}
+          {/* Column 4: Brand & Customer Care */}
           <div>
             <h4 className="text-white text-xs font-bold tracking-wider uppercase mb-5">
-              Customer Support
+              Leaves Herbal &amp; Support
             </h4>
             <ul className="space-y-3 text-xs">
               <li>
-                <Link href="/support/faq" className="hover:text-white transition-colors">
-                  Frequently Asked Questions
+                <Link href="/shop" className="hover:text-white transition-colors">
+                  Browse Full Catalog (₹170–₹649)
                 </Link>
               </li>
               <li>
-                <Link href="/support/shipping" className="hover:text-white transition-colors">
-                  Shipping & Delivery Info
+                <Link href="/#about" className="hover:text-white transition-colors">
+                  About Colorier Leaves
                 </Link>
               </li>
               <li>
-                <Link href="/support/returns" className="hover:text-white transition-colors">
-                  Hassle-Free Returns & Exchanges
+                <Link href="/#ingredients" className="hover:text-white transition-colors">
+                  Key Botanical Ingredients
                 </Link>
               </li>
               <li>
-                <Link href="/support/salon-locator" className="hover:text-white transition-colors">
-                  Find an Partner Salon
+                <Link href="/sitemap.xml" className="hover:text-white transition-colors">
+                  Product Sitemap
                 </Link>
               </li>
-              <li className={`text-[11px] mt-4 pt-2 border-t text-zinc-500 ${
+              <li className={`text-[11px] mt-4 pt-2 border-t text-zinc-400 leading-relaxed ${
                 isPremium ? "border-zinc-900" : "border-zinc-900"
               }`}>
-                Email: <span className="text-zinc-400">info@colorierleaves.com</span><br/>
-                Call: <span className="text-zinc-400">+1 (800) 555-0199</span>
+                <span className="text-zinc-300 font-medium">M.R. Herbal Care</span><br />
+                Bawana, New Delhi - 110039, India<br />
+                Customer Care: <span className="text-zinc-300">+91 97111 10433</span>
               </li>
             </ul>
           </div>
@@ -420,17 +421,17 @@ export default function Footer() {
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-zinc-500">
           <div>
-            &copy; {new Date().getFullYear()} Colorier Leaves. All rights reserved.
+            &copy; {new Date().getFullYear()} Leaves Herbal (Colorier Leaves). All rights reserved.
           </div>
           <div className="flex gap-4">
-            <Link href="/privacy" className="hover:text-white transition-colors">
-              Privacy Policy
+            <Link href="/shop" className="hover:text-white transition-colors">
+              Shop Catalog
             </Link>
-            <Link href="/terms" className="hover:text-white transition-colors">
-              Terms of Use
+            <Link href="/robots.txt" className="hover:text-white transition-colors">
+              Robots
             </Link>
-            <Link href="/cookies" className="hover:text-white transition-colors">
-              Cookie Preferences
+            <Link href="/sitemap.xml" className="hover:text-white transition-colors">
+              Sitemap
             </Link>
           </div>
         </div>

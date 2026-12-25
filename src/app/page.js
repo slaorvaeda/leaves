@@ -30,6 +30,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen transition-colors duration-500 bg-[#FDFBF7] text-zinc-900">
+      <h1 className="sr-only">
+        Leaves — Professional Salon &amp; At-Home Skin Care and Hair Care
+      </h1>
       <HeroSlider isPremium={isPremium} />
       <CircularCategories isPremium={isPremium} />
       <PartnerBrands isPremium={isPremium} />
