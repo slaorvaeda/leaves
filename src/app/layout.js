@@ -143,6 +143,9 @@ export const metadata = {
       "max-video-preview": -1,
     },
   },
+  verification: {
+    google: "sjypC-fx11-7V4Yi6_Hf5KewuOgLBXO4BPGUZfaCUuk",
+  },
 };
 
 const ORGANIZATION_SCHEMA = {
