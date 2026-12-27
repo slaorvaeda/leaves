@@ -4,6 +4,82 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import { FEATURES } from "@/config/features";
+import { buildProductEnquiryUrl } from "@/utils/enquiry";
+
+function getPlatformMeta(link) {
+  const label = (link?.platformName || link?.platform?.name || "").trim();
+  const haystack = `${label} ${link?.url || ""}`.toLowerCase();
+
+  if (haystack.includes("amazon")) {
+    return { key: "amazon", label: label || "Amazon" };
+  }
+  if (haystack.includes("flipkart")) {
+    return { key: "flipkart", label: label || "Flipkart" };
+  }
+  if (haystack.includes("nykaa")) {
+    return { key: "nykaa", label: label || "Nykaa" };
+  }
+  if (haystack.includes("blinkit")) {
+    return { key: "blinkit", label: label || "Blinkit" };
+  }
+  return { key: "store", label: label || "Store" };
+}
+
+function PlatformIcon({ platformKey }) {
+  if (platformKey === "amazon") {
+    return (
+      <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
+        <path
+          d="M14.7 13.8c-.4.4-1 .6-1.7.6-.8 0-1.4-.4-1.4-1.1 0-.9.8-1.3 2.2-1.4h.9v1.9zm1.7-3c0-1.6-1-2.6-2.9-2.6-1.3 0-2.5.4-3.2 1.1l.9 1.2c.5-.5 1.3-.8 2-.8.9 0 1.4.4 1.4 1.2v.4h-1.2c-2.2 0-3.6.9-3.6 2.6 0 1.5 1.1 2.4 2.6 2.4 1 0 1.8-.4 2.4-1.1l.3.9h1.5c-.1-.5-.2-1.1-.2-1.8v-3.5z"
+          fill="currentColor"
+        />
+        <path
+          d="M5.2 17.5c2.2 1.5 4.8 2.2 7.5 2.2 2.4 0 4.8-.6 6.8-1.8.3-.2.1-.6-.3-.5-2.1.8-4.3 1.2-6.6 1.2-2.5 0-5-.6-7.2-1.6-.3-.2-.5.3-.2.5z"
+          fill="#FF9900"
+        />
+        <path
+          d="M18.9 16.5c.4-.3 1.4-.4 1.8 0 .3.3.1 1.3-.2 1.8-.2.3-.5.2-.4-.1.2-.5.4-1.2.2-1.4-.2-.2-.9-.1-1.3 0-.3.1-.4-.1-.1-.3z"
+          fill="#FF9900"
+        />
+      </svg>
+    );
+  }
+
+  if (platformKey === "flipkart") {
+    return (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+        <rect x="4" y="6" width="16" height="14" rx="3" fill="#2874F0" />
+        <path d="M9 6V5a3 3 0 016 0v1" fill="none" stroke="#2874F0" strokeWidth="1.8" />
+        <path
+          d="M13.8 10.2h-1.4c-.4 0-.6.2-.6.6v1.1h1.9l-.2 1.6h-1.7v4.1h-1.7v-4.1H9v-1.6h1.1v-1.2c0-1.3.8-2.1 2.2-2.1h1.5v1.6z"
+          fill="#FFE500"
+        />
+      </svg>
+    );
+  }
+
+  if (platformKey === "nykaa") {
+    return (
+      <span className="text-xs font-extrabold leading-none text-[#FC2779]">
+        N
+      </span>
+    );
+  }
+
+  if (platformKey === "blinkit") {
+    return (
+      <span className="text-xs font-extrabold leading-none text-zinc-900 bg-[#F8CB46] w-full h-full flex items-center justify-center rounded-full">
+        b
+      </span>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+    </svg>
+  );
+}
 
 export default function ProductCard({ product, isPremium }) {
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
@@ -12,6 +88,9 @@ export default function ProductCard({ product, isPremium }) {
   const productLink = isPremium ? `/premium/product/${product.id}` : `/product/${product.id}`;
   const secondaryImage = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : null;
   const isOutOfStock = product.stock !== undefined && Number(product.stock) <= 0;
+  const marketplaceLinks = Array.isArray(product.links)
+    ? product.links.filter((l) => l && l.url)
+    : [];
 
   const textTitleColor = isPremium
     ? "text-zinc-100 group-hover/card:text-amber-400"
@@ -124,7 +203,7 @@ export default function ProductCard({ product, isPremium }) {
           {product.desc || product.description}
         </p>
 
-        {/* Star Rating Layout */}
+        {/* Star Rating + Marketplace Links Row */}
         <div className="flex items-center gap-1.5 mt-auto pt-1 select-none">
           <div className="flex items-center gap-0.5">
             {[...Array(5)].map((_, i) => (
@@ -141,6 +220,49 @@ export default function ProductCard({ product, isPremium }) {
           <span className={`text-xs font-semibold ${isPremium ? "text-zinc-300" : "text-zinc-700"}`}>
             {product.rating || 4.8}
           </span>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            {marketplaceLinks.map((link) => {
+              const meta = getPlatformMeta(link);
+              return (
+                <a
+                  key={link.id || link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  title={`Buy on ${meta.label}`}
+                  aria-label={`Buy ${product.name} on ${meta.label}`}
+                  className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-2xs ${
+                    isPremium
+                      ? "bg-zinc-900 border-zinc-700 text-zinc-100 hover:border-amber-400"
+                      : "bg-white border-zinc-200 text-zinc-900 hover:border-zinc-400"
+                  }`}
+                >
+                  <PlatformIcon platformKey={meta.key} />
+                </a>
+              );
+            })}
+
+            <a
+              href={buildProductEnquiryUrl(product, isPremium)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title="Enquire on WhatsApp"
+              aria-label={`Enquire about ${product.name} on WhatsApp`}
+              className={`h-9 px-3 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-all hover:scale-105 active:scale-95 shadow-2xs ${
+                isPremium
+                  ? "bg-amber-400 text-zinc-950 hover:bg-amber-500"
+                  : "bg-zinc-900 text-white hover:bg-orange-600"
+              }`}
+            >
+              <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.82.49 3.59 1.42 5.14L2 22l5-1.31A9.97 9.97 0 0012.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.79 14.12c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.32-.3.5-.14.17-.3.38-.43.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+              </svg>
+              <span>Enquiry</span>
+            </a>
+          </div>
         </div>
       </div>
 

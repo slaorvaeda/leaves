@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import { FEATURES } from "@/config/features";
+import { buildProductEnquiryUrl } from "@/utils/enquiry";
 
 export default function ShopProductCard({ product, isPremium }) {
   const { addToCart, toggleWishlist, isInWishlist } = useCartWishlist();
@@ -200,15 +201,36 @@ export default function ShopProductCard({ product, isPremium }) {
           </h3>
         </Link>
 
-        <div className="flex items-baseline gap-2 mt-auto pt-0.5">
-          <span className={`text-sm sm:text-base font-bold ${isPremium ? "text-amber-400" : "text-zinc-900"}`}>
-            ₹{numericPrice.toFixed(2)}
-          </span>
-          {hasDiscount && (
-            <span className="text-xs text-zinc-400 line-through">
-              ₹{numericMrp.toFixed(2)}
+        <div className="flex items-center justify-between gap-2 mt-auto pt-1">
+          <div className="flex items-baseline gap-2">
+            <span className={`text-sm sm:text-base font-bold ${isPremium ? "text-amber-400" : "text-zinc-900"}`}>
+              ₹{numericPrice.toFixed(2)}
             </span>
-          )}
+            {hasDiscount && (
+              <span className="text-xs text-zinc-400 line-through">
+                ₹{numericMrp.toFixed(2)}
+              </span>
+            )}
+          </div>
+
+          <a
+            href={buildProductEnquiryUrl(product, isPremium)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            title="Enquire on WhatsApp"
+            aria-label={`Enquire about ${product.name} on WhatsApp`}
+            className={`h-7 px-3 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-all active:scale-95 shadow-2xs shrink-0 ${
+              isPremium
+                ? "bg-amber-400 text-zinc-950 hover:bg-amber-500"
+                : "bg-zinc-900 text-white hover:bg-orange-600"
+            }`}
+          >
+            <svg className="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.82.49 3.59 1.42 5.14L2 22l5-1.31A9.97 9.97 0 0012.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.79 14.12c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.32-.3.5-.14.17-.3.38-.43.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.34.07.12.07.7-.17 1.38z" />
+            </svg>
+            <span>Enquiry</span>
+          </a>
         </div>
       </div>
     </div>
