@@ -393,8 +393,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#ingredients" className="hover:text-white transition-colors">
-                  Key Botanical Ingredients
+                <Link href="/shop?search=Pouch" className="hover:text-white transition-colors">
+                  Single-Use Travel Pouches
                 </Link>
               </li>
               <li>

@@ -6,10 +6,10 @@ import Image from "next/image";
 import { fetchStoreProducts } from "@/utils/catalog";
 
 const DEFAULT_CATEGORIES = [
-  { name: "Skin Care", src: "/cat_skin.png", badge: "Botanicals", delay: "0" },
+  { name: "Skin Care", src: "/cat_skin.webp", badge: "Botanicals", delay: "0" },
   { name: "Body Care", src: "/cat_body.png", badge: "Hydration", delay: "100" },
-  { name: "Hair Care", src: "/cat_hair.png", badge: "Nourish", delay: "200" },
-  { name: "Face Care", src: "/cat_skin.png", badge: "Radiance", delay: "300" },
+  { name: "Hair Care", src: "/cat_hair.webp", badge: "Nourish", delay: "200" },
+  { name: "Face Care", src: "/cat_face.webp", badge: "Radiance", delay: "300" },
   { name: "Essential Oils", src: "/cat_oils.png", badge: "Aroma", delay: "400" },
 ];
 
@@ -47,7 +47,7 @@ function buildCategories(products) {
     const cnt = countByCat[key];
     mergedMap.set(key, {
       name,
-      src: imageByCat[key] || "/cat_skin.png",
+      src: imageByCat[key] || "/cat_skin.webp",
       badge: "Collection",
       delay: String(mergedMap.size * 100),
       count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",

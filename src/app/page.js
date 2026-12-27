@@ -6,7 +6,6 @@ import CircularCategories from "@/components/home/CircularCategories";
 import PartnerBrands from "@/components/home/PartnerBrands";
 import Bestsellers from "@/components/home/Bestsellers";
 import AboutStorySplit from "@/components/home/AboutStorySplit";
-import IngredientsShowcase from "@/components/home/IngredientsShowcase";
 import ScatteredReviews from "@/components/home/ScatteredReviews";
 import { CarouselSectionSkeleton } from "@/components/ui/Skeletons";
 
@@ -20,10 +19,11 @@ const FrequentlyBought = dynamic(() => import("@/components/home/FrequentlyBough
   loading: () => <CarouselSectionSkeleton isPremium={false} />,
 });
 
-const CustomerVideos = dynamic(() => import("@/components/home/CustomerVideos"), {
-  ssr: false,
-  loading: () => <div className="h-[540px] w-full bg-[#FDFBF7] animate-pulse" />,
-});
+// Hidden for now — restore dynamic import + JSX below to re-enable CustomerVideos
+// const CustomerVideos = dynamic(() => import("@/components/home/CustomerVideos"), {
+//   ssr: false,
+//   loading: () => <div className="h-[540px] w-full bg-[#FDFBF7] animate-pulse" />,
+// });
 
 export default function Home() {
   const isPremium = false;
@@ -39,9 +39,8 @@ export default function Home() {
       <Bestsellers isPremium={isPremium} />
       <AboutStorySplit isPremium={isPremium} />
       <NewArrivals isPremium={isPremium} />
-      <IngredientsShowcase isPremium={isPremium} />
       <FrequentlyBought isPremium={isPremium} />
-      <CustomerVideos isPremium={isPremium} />
+      {/* <CustomerVideos isPremium={isPremium} /> */}
       <ScatteredReviews isPremium={isPremium} />
     </div>
   );

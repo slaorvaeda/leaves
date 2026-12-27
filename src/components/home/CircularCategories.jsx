@@ -6,8 +6,9 @@ import Image from "next/image";
 import { fetchStoreProducts } from "@/utils/catalog";
 
 const DEFAULT_CIRCULAR = [
-  { name: "Skin Care", image: "/cat_skin.png" },
-  { name: "Hair Care", image: "/cat_hair.png" },
+  { name: "Skin Care", image: "/cat_skin.webp" },
+  { name: "Hair Care", image: "/cat_hair.webp" },
+  { name: "Face Care", image: "/cat_face.webp" },
   { name: "Body Care", image: "/cat_body.png" },
 ];
 
@@ -43,7 +44,7 @@ function buildCategoriesFromProducts(products, shopBase) {
     const cnt = countByCat[key];
     merged.set(key, {
       name,
-      image: imageByCat[key] || "/cat_skin.png",
+      image: imageByCat[key] || "/cat_skin.webp",
       count: cnt ? `${cnt} Product${cnt > 1 ? "s" : ""}` : "Explore",
       href: `${shopBase}?category=${encodeURIComponent(name)}`,
     });
