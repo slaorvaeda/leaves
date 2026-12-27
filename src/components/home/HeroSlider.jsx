@@ -12,6 +12,10 @@ const BANNERS = [
     src: "/banner-2.webp",
     alt: "Leaves Herbal 6-in-1 Salon & At-Home Facial Kits Collection",
   },
+  {
+    src: "/banner-3.webp",
+    alt: "Leaves Herbal Volume, Korean Shine Pro, Hydrate & Keratin Shampoos",
+  },
 ];
 
 const SLIDE_INTERVAL_MS = 5500;

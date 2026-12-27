@@ -22,13 +22,20 @@ function extractIngredientsList(ingredientsText) {
     .filter((item) => item.length > 1 && item.length <= 42);
 }
 
-function getCallouts(product) {
+function isBleachProduct(product) {
+  const haystack = `${product?.name || ""} ${product?.category || ""} ${product?.tag || ""}`;
+  return haystack.toLowerCase().includes("bleach");
+}
+
+function getCallouts(product, hideIngredients = false) {
   const fromMeta = Array.isArray(product?.metadata?.highlights)
     ? product.metadata.highlights.filter(Boolean)
     : [];
   if (fromMeta.length >= 3) return fromMeta.slice(0, 3);
 
-  const fromIngredients = extractIngredientsList(product?.ingredients);
+  const fromIngredients = hideIngredients
+    ? []
+    : extractIngredientsList(product?.ingredients);
   const fromMarks = Array.isArray(product?.marks)
     ? product.marks.map((m) => m?.name).filter(Boolean)
     : [];
@@ -85,10 +92,22 @@ export default function ProductSpotlightTabs({
   onTabChange,
   isPremium = false,
 }) {
-  const callouts = getCallouts(product);
-  const ingredientGroups = parseIngredientGroups(product?.ingredients);
+  const hideIngredients =
+    isBleachProduct(product) || product?.metadata?.showIngredients === false;
+  const visibleTabs = hideIngredients
+    ? TABS.filter((t) => t.id !== "ingredients")
+    : TABS;
+  const resolvedTab =
+    hideIngredients && activeTab === "ingredients" ? "about" : activeTab;
+
+  const callouts = getCallouts(product, hideIngredients);
+  const ingredientGroups = hideIngredients
+    ? []
+    : parseIngredientGroups(product?.ingredients);
   const ingredientItems =
-    ingredientGroups.length > 0 ? [] : extractIngredientsList(product?.ingredients);
+    hideIngredients || ingredientGroups.length > 0
+      ? []
+      : extractIngredientsList(product?.ingredients);
   const directionSteps = parseDirectionsSteps(product?.directions);
   const kitSteps = Array.isArray(product?.steps) ? product.steps : [];
   const productClaims = Array.isArray(product?.claims) ? product.claims : [];
@@ -105,8 +124,8 @@ export default function ProductSpotlightTabs({
         aria-label="Product details tabs"
         className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 pb-8 sm:pb-12"
       >
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
+        {visibleTabs.map((tab) => {
+          const isActive = resolvedTab === tab.id;
           return (
             <button
               key={tab.id}
@@ -244,7 +263,7 @@ export default function ProductSpotlightTabs({
 
         {/* Right: Structured Editorial Tab Content */}
         <div className="lg:col-span-7">
-          {activeTab === "about" && (
+          {resolvedTab === "about" && (
             <div className="space-y-4">
               <h2 className={`text-lg sm:text-xl font-bold uppercase tracking-wide ${labelTextClass}`}>
                 ABOUT
@@ -348,7 +367,7 @@ export default function ProductSpotlightTabs({
             </div>
           )}
 
-          {activeTab === "ingredients" && (
+          {!hideIngredients && resolvedTab === "ingredients" && (
             <div className="space-y-4">
               <h2 className={`text-lg sm:text-xl font-bold uppercase tracking-wide ${labelTextClass}`}>
                 INGREDIENTS
@@ -443,7 +462,7 @@ export default function ProductSpotlightTabs({
             </div>
           )}
 
-          {activeTab === "directions" && (
+          {resolvedTab === "directions" && (
             <div className="space-y-4">
               <h2 className={`text-lg sm:text-xl font-bold uppercase tracking-wide ${labelTextClass}`}>
                 DIRECTIONS FOR USE

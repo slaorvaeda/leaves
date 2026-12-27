@@ -15,7 +15,11 @@ export default function FrequentlyBought({ isPremium }) {
     const applyProducts = (all) => {
       if (!active || !Array.isArray(all)) return;
       const pool = isPremium ? all : all.filter((p) => !isPremiumProduct(p));
-      const list = (pool.length > 0 ? pool : all).slice(0, 8);
+      const facialPouches = pool.filter((p) => {
+        const lower = (p.name || "").toLowerCase();
+        return lower.includes("facial") && lower.includes("pouch");
+      });
+      const list = facialPouches.length > 0 ? facialPouches : (pool.length > 0 ? pool : all).slice(0, 8);
       setProducts(list);
       setLoading(false);
     };

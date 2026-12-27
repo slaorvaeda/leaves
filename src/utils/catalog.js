@@ -69,6 +69,10 @@ export function normalizeProduct(raw) {
     raw.tag ||
     (Array.isArray(raw.marks) && raw.marks.length > 0 ? raw.marks[0].name : "");
 
+  const isBleach = `${raw.name || ""} ${raw.categoryName || raw.category || ""} ${tag}`
+    .toLowerCase()
+    .includes("bleach");
+
   const numericPrice = Number(raw.price ?? 0);
 
   return {
@@ -97,7 +101,8 @@ export function normalizeProduct(raw) {
     options: Array.isArray(raw.options) ? raw.options : [],
     variants: Array.isArray(raw.variants) ? raw.variants : [],
     directions: meta.showDirections !== false ? meta.directions || "" : "",
-    ingredients: meta.showIngredients !== false ? meta.ingredients || "" : "",
+    ingredients:
+      !isBleach && meta.showIngredients !== false ? meta.ingredients || "" : "",
     steps: Array.isArray(meta.steps) ? meta.steps : [],
     claims: Array.isArray(meta.claims) ? meta.claims : [],
     specs: Array.isArray(meta.specs) ? meta.specs : [],

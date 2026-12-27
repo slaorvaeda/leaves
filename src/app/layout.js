@@ -12,14 +12,11 @@ import { CartWishlistProvider } from "@/context/CartWishlistContext";
 import { SITE_URL, SITE_NAME } from "@/utils/seoCatalog";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
 const cormorantGaramond = Cormorant_Garamond({
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
   variable: "--font-cormorant",
   subsets: ["latin"],
 });
