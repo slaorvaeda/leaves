@@ -5,5 +5,5 @@ Disallow: /cart/
 Disallow: /wishlist/
 Disallow: /premium/
 
-Sitemap: https://www.leavesherbal.com/sitemap.xml
-Host: https://www.leavesherbal.com
+Sitemap: https://leavesherbal.com/sitemap.xml
+Host: https://leavesherbal.com

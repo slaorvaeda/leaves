@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { PRODUCTS as FALLBACK_PRODUCTS } from "@/data/products";
 
-export const SITE_URL = "https://www.leavesherbal.com";
+export const SITE_URL = "https://leavesherbal.com";
 export const SITE_NAME = "Leaves Herbal";
 export const STORE_ID = "leaves-store-uuid-1111-2222";
 

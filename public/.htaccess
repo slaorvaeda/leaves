@@ -2,6 +2,10 @@
   RewriteEngine On
   RewriteBase /
 
+  # Redirect www to canonical non-www HTTPS
+  RewriteCond %{HTTP_HOST} ^www\.leavesherbal\.com$ [NC]
+  RewriteRule ^(.*)$ https://leavesherbal.com/$1 [L,R=301]
+
   # Force HTTPS Redirection
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

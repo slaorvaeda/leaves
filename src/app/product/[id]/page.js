@@ -43,10 +43,24 @@ export async function generateMetadata({ params }) {
 
   const info = buildProductSummary(raw);
   const imageUrl = info.image.startsWith("http") ? info.image : `${SITE_URL}${info.image}`;
+  const productKeywords = Array.from(
+    new Set([
+      info.name,
+      info.category,
+      `${info.name} price`,
+      `${info.name} Leaves`,
+      "Leaves Herbal",
+      "Colorier Leaves",
+      "Leaves salon skincare",
+      "salon hair care India",
+      "at-home facial & bleach",
+    ])
+  );
 
   return {
     title: `${info.name} — ${info.category}`,
     description: info.description,
+    keywords: productKeywords,
     alternates: {
       canonical: `/product/${id}/`,
     },
